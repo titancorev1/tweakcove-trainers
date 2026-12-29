@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TweakCove</title>
+  <style>
+    /* =====================================================================
+       TweakCove 2026 Flagship Hardware & Fine-Paper Desktop UI (1020×660)
+       - Self-contained pure CSS (0ms offline paint, GPU-composited micro-craft)
+       - Desktop Readable Type Scale: >= 13px floor, 15.5px list, 22px hero
+       - Brushed surface grain + blurred cover stage + cursor spotlight + poster tilt
+       ===================================================================== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+
+    #app {
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur: 240ms;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-base);
+      color: var(--ink-1);
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    /* Subtle tactile grain overlay (anodized aluminum in dark / cotton paper in light) */
+    #app::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ---------------- DARK: Precision Hardware Carbon ---------------- */
+    #app[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #0A0C10;
+      --bg-left: #0B0E14;
+      --bg-right: #0F131B;
+      --bg-chrome: rgba(10, 12, 16, 0.84);
+      --bg-surface: #141923;
+      --bg-surface-glass: rgba(20, 25, 35, 0.78);
+      --bg-hover: rgba(255, 255, 255, 0.045);
+      --bg-recess: rgba(255, 255, 255, 0.055);
+      --bg-pill: rgba(255, 255, 255, 0.07);
+
+      --bevel-top: rgba(255, 255, 255, 0.14);
+      --bevel-bottom: rgba(255, 255, 255, 0.035);
+      --hairline: rgba(255, 255, 255, 0.065);
+      --split-fade: rgba(255, 255, 255, 0.08);
+      --spot-color: rgba(255, 255, 255, 0.075);
+      --grain-opacity: 0.028;
+
+      --ink-1: #F3F5F9;
+      --ink-2: #A2ACBD;
+      --ink-3: #6D788D;
+
+      --cta-bg: linear-gradient(180deg, #FAFBFC 0%, #F1F4F8 48%, #DCE2EC 100%);
+      --cta-bg-hover: linear-gradient(180deg, #FFFFFF 0%, #F6F8FB 55%, #E6EBF3 100%);
+      --cta-ink: #0A0C10;
+      --cta-shadow: inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(10,12,16,0.16), 0 10px 26px rgba(0,0,0,0.55);
+      --cta-shadow-hover: inset 0 1px 0 #FFFFFF, 0 12px 30px rgba(243,245,248,0.20), 0 6px 18px rgba(0,0,0,0.58);
+
+      --subcta-bg: linear-gradient(180deg, #1E2534 0%, #151B26 100%);
+      --subcta-bg-hover: linear-gradient(180deg, #273044 0%, #1B2230 100%);
+      --subcta-ink: #F2F5FA;
+      --subcta-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 8px 22px rgba(0,0,0,0.45);
+
+      --ok: #34D399;
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.30);
+      --warn: #F5B841;
+      --warn-bg: rgba(245, 184, 65, 0.15);
+      --warn-border: rgba(245, 184, 65, 0.32);
+      --danger: #F87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.28);
+
+      --eco-bg: #121721;
+      --eco-ink: #EEF2F8;
+      --eco-star: #67E8F9;
+      --eco-beam: linear-gradient(110deg, rgba(255,255,255,0.08) 0%, rgba(125,211,252,0.62) 48%, rgba(255,255,255,0.08) 100%);
+
+      --backdrop-img-opacity: 0.44;
+      --backdrop-img-filter: blur(46px) saturate(1.45) brightness(0.76);
+      --poster-shadow: 0 24px 50px rgba(0, 0, 0, 0.66), 0 6px 16px rgba(0, 0, 0, 0.45);
+      --poster-rim: 1px solid rgba(255, 255, 255, 0.18);
+      --thumb-shadow: 0 6px 16px rgba(0, 0, 0, 0.50);
+      --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      --modal-backdrop: rgba(5, 7, 10, 0.70);
+      --knob: #F3F5F8;
+      --bar-fill: linear-gradient(90deg, rgba(103,232,249,0.75), rgba(52,211,153,0.85));
+    }
+
+    /* ---------------- LIGHT: Warm Oat Cream Fine Paper ---------------- */
+    #app[data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #F6F2EB;
+      --bg-left: #F1ECE3;
+      --bg-right: #F6F2EB;
+      --bg-chrome: rgba(246, 242, 235, 0.88);
+      --bg-surface: #FFFDF9;
+      --bg-surface-glass: rgba(255, 253, 249, 0.88);
+      --bg-hover: rgba(110, 85, 60, 0.055);
+      --bg-recess: #EAE3D8;
+      --bg-pill: #EAE3D8;
+
+      --bevel-top: rgba(255, 253, 249, 0.96);
+      --bevel-bottom: rgba(110, 85, 60, 0.11);
+      --hairline: rgba(110, 85, 60, 0.10);
+      --split-fade: rgba(110, 85, 60, 0.13);
+      --spot-color: rgba(200, 145, 95, 0.10);
+      --grain-opacity: 0.022;
+
+      --ink-1: #2B241E;
+      --ink-2: #6B6055;
+      --ink-3: #8D8175;
+
+      --cta-bg: linear-gradient(180deg, #3E352E 0%, #332B25 100%);
+      --cta-bg-hover: linear-gradient(180deg, #4C4138 0%, #3D342C 100%);
+      --cta-ink: #FFFDF9;
+      --cta-shadow: inset 0 1px 0 rgba(255,253,249,0.18), 0 10px 26px rgba(72,54,38,0.24);
+      --cta-shadow-hover: inset 0 1px 0 rgba(255,253,249,0.24), 0 13px 30px rgba(72,54,38,0.30);
+
+      --subcta-bg: linear-gradient(180deg, #D47254 0%, #C86446 100%);
+      --subcta-bg-hover: linear-gradient(180deg, #DF7F62 0%, #D26E50 100%);
+      --subcta-ink: #FFFDF9;
+      --subcta-shadow: inset 0 1px 0 rgba(255,253,249,0.25), 0 10px 24px rgba(200,100,70,0.26);
+
+      --ok: #267356;
+      --ok-bg: rgba(38, 115, 86, 0.11);
+      --ok-border: rgba(38, 115, 86, 0.25);
+      --warn: #C86446;
+      --warn-bg: rgba(200, 100, 70, 0.12);
+      --warn-border: rgba(200, 100, 70, 0.28);
+      --danger: #B8423D;
+      --danger-bg: rgba(184, 66, 61, 0.11);
+      --danger-border: rgba(184, 66, 61, 0.26);
+
+      --eco-bg: #FFFDF9;
+      --eco-ink: #3D3226;
+      --eco-star: #C28A37;
+      --eco-beam: linear-gradient(110deg, rgba(194,138,55,0.20) 0%, rgba(217,165,78,0.78) 48%, rgba(194,138,55,0.20) 100%);
+
+      --backdrop-img-opacity: 0.24;
+      --backdrop-img-filter: blur(48px) saturate(0.88) brightness(1.16);
+      --poster-shadow: 0 24px 48px rgba(110, 85, 60, 0.22), 0 6px 16px rgba(110, 85, 60, 0.10);
+      --poster-rim: 1px solid rgba(255, 253, 249, 0.88);
+      --thumb-shadow: 0 6px 14px rgba(110, 85, 60, 0.18);
+      --card-shadow: 0 10px 28px rgba(110, 85, 60, 0.09);
+      --modal-backdrop: rgba(58, 46, 36, 0.30);
+      --knob: #FFFDF9;
+      --bar-fill: linear-gradient(90deg, #C86446, #D99B52);
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button { font-family: inherit; border: none; background: transparent; cursor: pointer; color: inherit; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    input, textarea { font-family: inherit; }
+
+    /* Interactive cursor spotlight */
+    .spotlight { position: relative; overflow: hidden; }
+    .spotlight::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--spot-color), transparent 72%);
+      transition: opacity 220ms ease;
+    }
+    .spotlight:hover::after { opacity: 1; }
+
+    /* Titlebar (54px spacious flagship bar) */
+    .titlebar {
+      height: 54px;
+      flex-shrink: 0;
+      padding: 0 16px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-chrome);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 -1px 0 var(--hairline);
+      position: relative;
+      z-index: 20;
+    }
+    .tb-left, .tb-right { display: flex; align-items: center; height: 100%; }
+    .tb-left { gap: 28px; }
+    .tb-right { gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+
+    .nav { display: flex; align-items: center; gap: 24px; height: 100%; }
+    .nav-btn {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: color var(--dur) var(--ease);
+    }
+    .nav-btn:hover { color: var(--ink-1); }
+    .nav-btn.active { color: var(--ink-1); font-weight: 600; }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2.5px;
+      border-radius: 3px;
+      background: var(--ink-1);
+    }
+
+    .tb-pill {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .tb-pill:hover { color: var(--ink-1); }
+
+    .eco-pill-wrap {
+      padding: 1px;
+      border-radius: 999px;
+      background: var(--eco-beam);
+      background-size: 230% 100%;
+      animation: ecoShimmer 4.8s linear infinite;
+      transition: transform var(--dur) var(--ease);
+      display: inline-flex;
+    }
+    .eco-pill-wrap:hover { transform: translateY(-1px); }
+    @keyframes ecoShimmer {
+      0% { background-position: 190% 0; }
+      100% { background-position: -40% 0; }
+    }
+    .eco-pill-inner {
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--eco-bg);
+      color: var(--eco-ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-2);
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--ink-1); }
+    .icon-btn.close-btn:hover { background: var(--danger-bg); color: var(--danger); }
+    .sep-v { width: 1px; height: 16px; background: var(--hairline); margin: 0 2px; }
+
+    /* Stage */
+    #stage { flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; }
+
+    /* Chamfered Top-Lit Surfaces */
+    .bevel-card {
+      background:
+        linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
+        linear-gradient(180deg, var(--bevel-top) 0%, var(--bevel-bottom) 100%) border-box;
+      border: 1px solid transparent;
+      box-shadow: var(--card-shadow);
+    }
+    .bevel-glass {
+      background:
+        linear-gradient(var(--bg-surface-glass), var(--bg-surface-glass)) padding-box,
+        linear-gradient(180deg, var(--bevel-top) 0%, var(--bevel-bottom) 100%) border-box;
+      border: 1px solid transparent;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Master-Detail Library */
+    .pane-left {
+      width: 54%;
+      height: 100%;
+      background: var(--bg-left);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-width: 0;
+    }
+    .split-seam {
+      position: absolute;
+      top: 20px; bottom: 20px; right: 0; width: 1px;
+      background: linear-gradient(180deg, transparent 0%, var(--split-fade) 18%, var(--split-fade) 82%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .search-wrap { padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+    .search-box { position: relative; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+    .search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: 14px; padding: 4px 6px; border-radius: 6px; }
+    .search-clear:hover { color: var(--ink-1); background: var(--bg-hover); }
+
+    .recess-input {
+      width: 100%;
+      background: var(--bg-recess);
+      color: var(--ink-1);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      outline: none;
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .recess-input::placeholder { color: var(--ink-3); }
+    .recess-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--bevel-top);
+      box-shadow: var(--card-shadow);
+    }
+    .search-input { height: 42px; padding: 0 38px 0 42px; font-size: 14.5px; }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .strip-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .strip-count {
+      font-size: 13px;
+      color: var(--ink-2);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-recess);
+      pointer-events: none; /* Static trust badge, never opens full R18 catalog */
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+    .list-scroll { flex: 1; overflow-y: auto; padding: 2px 16px 16px; }
+    .list-scroll::-webkit-scrollbar, .sec-scroll::-webkit-scrollbar, .readme-body::-webkit-scrollbar { width: 5px; }
+    .list-scroll::-webkit-scrollbar-track, .sec-scroll::-webkit-scrollbar-track, .readme-body::-webkit-scrollbar-track { background: transparent; }
+    .list-scroll::-webkit-scrollbar-thumb, .sec-scroll::-webkit-scrollbar-thumb, .readme-body::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 99px; }
+
+    .list-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+    }
+    .list-row:hover { background: var(--bg-hover); }
+    .list-row.active {
+      background:
+        linear-gradient(var(--bg-surface-glass), var(--bg-surface-glass)) padding-box,
+        linear-gradient(180deg, var(--bevel-top) 0%, var(--bevel-bottom) 100%) border-box;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--card-shadow);
+    }
+    .active-bar {
+      position: absolute;
+      left: 3px; top: 14px; bottom: 14px;
+      width: 3.5px;
+      border-radius: 99px;
+    }
+    .row-main { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .thumb {
+      width: 44px; height: 66px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: var(--thumb-shadow);
+      background: var(--bg-recess);
+    }
+    .row-text { min-width: 0; flex: 1; }
+    .row-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-meta {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-status {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Right Hero Detail Pod (Full-Bleed Blurred Cover Atmosphere) */
+    .pane-right {
+      width: 46%;
+      height: 100%;
+      background: var(--bg-right);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 28px 24px;
+    }
+    .hero-backdrop-wrap {
+      position: absolute;
+      inset: 0 0 28% 0;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 100%);
+    }
+    .hero-backdrop-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scale(1.25);
+      filter: var(--backdrop-img-filter);
+      opacity: var(--backdrop-img-opacity);
+      transition: opacity 380ms var(--ease);
+    }
+
+    .detail-top {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeSwap 240ms var(--ease);
+    }
+    @keyframes fadeSwap {
+      from { opacity: 0.4; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Collectible 3D-Tilt Poster Frame */
+    .poster-stage { perspective: 720px; }
+    .hero-poster {
+      width: 162px; height: 243px;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--poster-shadow);
+      border: var(--poster-rim);
+      background: var(--bg-surface);
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+    }
+    .hero-poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 42%);
+      pointer-events: none;
+    }
+    .hero-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .hero-title {
+      margin-top: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .meta-chip {
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--bg-recess);
+      color: var(--ink-1);
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hotkey-chip {
+      padding: 3px 10px;
+      border-radius: 7px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .feat-list {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 390px;
+    }
+    .feat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      background:
+        linear-gradient(var(--bg-recess), var(--bg-recess)) padding-box,
+        linear-gradient(180deg, var(--bevel-top) 0%, var(--bevel-bottom) 100%) border-box;
+      border: 1px solid transparent;
+    }
+
+    .detail-bottom { position: relative; z-index: 5; display: flex; flex-direction: column; gap: 12px; }
+    .action-row { display: flex; align-items: center; gap: 10px; }
+
+    /* Tactile Primary CTA with Specular Hover Sweep */
+    .cta-primary {
+      flex: 1;
+      height: 48px;
+      border-radius: 13px;
+      font-size: 15.5px;
+      font-weight: 700;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      box-shadow: var(--cta-shadow);
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .cta-primary::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -120%;
+      width: 65%; height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.34) 50%, transparent 100%);
+      transition: left 520ms var(--ease);
+      pointer-events: none;
+    }
+    .cta-primary:hover:not(:disabled) {
+      background: var(--cta-bg-hover);
+      box-shadow: var(--cta-shadow-hover);
+      transform: translateY(-1px);
+    }
+    .cta-primary:hover:not(:disabled)::before { left: 150%; }
+    .cta-primary:active:not(:disabled) { transform: translateY(0) scale(0.986); }
+
+    /* Gemini-style 6-dot layered orbital spinner with centered live percentage inside CTA */
+    .cta-progress {
+      flex: 1;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--bevel-top);
+      box-shadow: var(--card-shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+    }
+    .gem-orbit {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gem-ring {
+      position: absolute;
+      inset: 0;
+      animation: gemSpin 1.8s linear infinite;
+    }
+    .gem-ring.layer-b {
+      animation: gemSpinRev 2.6s linear infinite;
+    }
+    @keyframes gemSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes gemSpinRev {
+      from { transform: rotate(30deg); }
+      to { transform: rotate(390deg); }
+    }
+    .gem-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4.5px;
+      height: 4.5px;
+      margin: -2.25px 0 0 -2.25px;
+      border-radius: 50%;
+      background: var(--ink-1);
+      animation: gemPulse 1.35s ease-in-out infinite;
+    }
+    .gem-ring.layer-b .gem-dot {
+      width: 3.5px;
+      height: 3.5px;
+      margin: -1.75px 0 0 -1.75px;
+      background: var(--ok);
+    }
+    @keyframes gemPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .gem-pct {
+      position: relative;
+      z-index: 2;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+      letter-spacing: -0.03em;
+    }
+
+    .cta-manual {
+      width: 100%;
+      height: 48px;
+      border-radius: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--subcta-bg);
+      color: var(--subcta-ink);
+      box-shadow: var(--subcta-shadow);
+      border: 1px solid var(--bevel-top);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .cta-manual:hover:not(:disabled) { background: var(--subcta-bg-hover); transform: translateY(-1px); }
+
+    .cta-guide {
+      flex: 1;
+      height: 48px;
+      border-radius: 13px;
+      padding: 0 16px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform var(--dur) var(--ease), filter var(--dur) var(--ease);
+    }
+    .cta-guide:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .cta-update {
+      flex: 1;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform var(--dur) var(--ease), filter var(--dur) var(--ease);
+    }
+    .cta-update:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .btn-uninstall {
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .btn-uninstall:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .promo-card {
+      padding: 12px 14px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: unfoldIn 240ms var(--ease);
+    }
+    @keyframes unfoldIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .promo-text { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+    .promo-text strong { color: var(--ink-1); font-weight: 600; }
+    .promo-btn {
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: var(--bg-recess);
+      color: var(--ink-1);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .promo-btn:hover { opacity: 0.84; }
+
+    /* Empty State */
+    .empty-box {
+      margin-top: 38px;
+      padding: 34px 24px;
+      border-radius: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: unfoldIn 240ms var(--ease);
+    }
+    .empty-title { font-size: 16.5px; font-weight: 600; color: var(--ink-1); }
+    .empty-sub { font-size: 13.5px; color: var(--ink-2); max-width: 340px; }
+    .empty-actions { margin-top: 8px; display: flex; gap: 10px; }
+    .btn-md-primary {
+      height: 38px; padding: 0 18px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
+      background: var(--cta-bg); color: var(--cta-ink); box-shadow: var(--cta-shadow);
+      transition: transform var(--dur) var(--ease);
+    }
+    .btn-md-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-md-sec {
+      height: 38px; padding: 0 16px; border-radius: 11px; font-size: 13.5px; font-weight: 500;
+      color: var(--ink-1);
+      transition: background var(--dur) var(--ease);
+    }
+    .btn-md-sec:hover:not(:disabled) { background: var(--bg-hover); }
+
+    /* Tab 2: Security & Cleaner */
+    .sec-scroll { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .sec-card { padding: 20px 22px; border-radius: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .sec-title-row { display: flex; align-items: center; gap: 14px; }
+    .shield-ico {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--bg-recess); color: var(--ink-2);
+    }
+    .shield-ico.on { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .sec-h2 { font-size: 16.5px; font-weight: 700; color: var(--ink-1); }
+    .badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--bg-recess); color: var(--ink-3);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .sec-sub { font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+
+    .switch {
+      width: 48px; height: 26px; border-radius: 999px; padding: 3px;
+      background: var(--bg-recess);
+      display: inline-flex; align-items: center;
+      transition: background var(--dur) var(--ease);
+    }
+    .switch.on { background: var(--ok); justify-content: flex-end; }
+    .switch-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--knob); box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cap-item { padding: 15px 16px; border-radius: 14px; background: var(--bg-recess); display: flex; flex-direction: column; gap: 6px; }
+    .cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cap-name { font-size: 14.5px; font-weight: 600; color: var(--ink-1); }
+    .cap-desc { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+    /* Dismissible Audit Banner with explicit Close button */
+    .audit-banner {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: unfoldIn 220ms var(--ease);
+    }
+    .audit-banner.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .banner-close {
+      width: 26px; height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: inherit;
+      opacity: 0.72;
+      flex-shrink: 0;
+      font-size: 14px;
+      transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+    .banner-close:hover { opacity: 1; background: rgba(128,128,128,0.16); }
+
+    .junk-size { font-size: 26px; font-weight: 700; color: var(--ink-1); letter-spacing: -0.02em; }
+    .junk-row {
+      padding: 14px 16px; border-radius: 14px; background: var(--bg-recess);
+      display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer; transition: background var(--dur) var(--ease);
+    }
+    .junk-row:hover { background: var(--bg-hover); }
+    .junk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .junk-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .junk-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+    .junk-name { font-size: 14.5px; font-weight: 600; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .junk-sub { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .junk-bar-track { height: 4px; border-radius: 99px; background: var(--hairline); overflow: hidden; }
+    .junk-bar-fill { height: 100%; border-radius: 99px; background: var(--bar-fill); transition: width 400ms var(--ease); }
+
+    /* Modals & Toast */
+    .modal-mask {
+      position: absolute; inset: 0; z-index: 40;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 28px;
+    }
+    .modal-mask.hidden { display: none; }
+    .modal-card {
+      width: 100%; max-width: 460px; border-radius: 18px; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+      animation: unfoldIn 220ms var(--ease);
+    }
+    .modal-card.wide { max-width: 540px; }
+    .feat-more-btn {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: transparent;
+      border: 1px solid var(--hairline);
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .feat-more-btn:hover { color: var(--ink-1); background: var(--bg-hover); border-color: var(--bevel-top); }
+    .feat-more-hint {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.01em;
+    }
+    .ff-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 4px;
+    }
+    .ff-group-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .ff-group-label.light { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .ff-group-label.power { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .ff-group-label.other { background: var(--bg-recess); color: var(--ink-2); border: 1px solid var(--hairline); }
+    .ff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ff-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-recess);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-1);
+    }
+    .ff-idx {
+      min-width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ff-idx.power { background: var(--warn-bg); color: var(--warn); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--ink-1); }
+    .field-label { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 7px; }
+    .field-input { height: 40px; padding: 0 14px; font-size: 14px; }
+    .field-textarea { padding: 12px 14px; font-size: 14px; resize: none; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .readme-body {
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-recess);
+      color: var(--ink-1);
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .eco-links { padding: 14px 16px; border-radius: 13px; background: var(--bg-recess); display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+    .eco-link-row { display: flex; align-items: center; justify-content: space-between; }
+    .eco-link-btn { color: var(--ink-1); font-weight: 600; }
+    .eco-link-btn:hover { text-decoration: underline; }
+
+    #toastBar {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 50; padding: 10px 18px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 500; color: var(--ink-1);
+      display: flex; align-items: center; gap: 9px; white-space: nowrap;
+      animation: unfoldIn 200ms var(--ease);
+    }
+    #toastBar.hidden, .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app" data-theme="dark">
+    <!-- Custom Draggable Titlebar -->
+    <header class="titlebar" id="titlebar">
+      <div class="tb-left">
+        <div class="brand">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="var(--ink-1)" />
+            <path d="M7.5 8.8H16.5M12 8.8V16.2" stroke="var(--bg-base)" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M16.2 14.2C15.5 15.4 14.4 16.2 13.1 16.2" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>TweakCove</span>
+        </div>
+        <nav class="nav" id="topNav"></nav>
+      </div>
+
+      <div class="tb-right">
+        <button id="wishBtn" class="tb-pill" onclick="openWishModal('')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="wishBtnText">许愿池</span>
+        </button>
+
+        <button id="updatePill" class="tb-pill hidden" style="background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-border);font-weight:600;" onclick="openUpdateModal()"></button>
+
+        <button class="tb-pill" id="langBtn" onclick="quickToggleLang()" title="切换语言 / Switch Language" style="padding:0 11px;font-weight:600;">EN</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深浅皮肤"></button>
+        <button class="icon-btn" id="settingsBtn" onclick="openSettingsModal()" title="设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <span class="sep-v"></span>
+        <button class="icon-btn" id="minBtn" onclick="post({action:'minimize'})" title="最小化">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn close-btn" id="closeBtn" onclick="post({action:'close'})" title="关闭">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="stage"></main>
+
+    <div id="modalMask" class="modal-mask hidden" onclick="if(event.target===this) closeModal();">
+      <div id="modalCard" class="modal-card bevel-card"></div>
+    </div>
+
+    <div id="toastBar" class="bevel-glass hidden"></div>
+  </div>
+
+  <script>
+    function post(msg) {
+      if (window.ipc && window.ipc.postMessage) {
+        window.ipc.postMessage(JSON.stringify(msg));
+      }
+    }
+
+    // Native titlebar drag
+    document.getElementById('titlebar').addEventListener('mousedown', (e) => {
+      if (e.button === 0 && !e.target.closest('button, input, textarea')) {
+        post({ action: 'drag' });
+      }
+    });
+
+    // Lightweight cursor spotlight tracker
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest && e.target.closest('.spotlight');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }
+    });
+
+    // Close modal on Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const mask = document.getElementById('modalMask');
+        if (mask && !mask.classList.contains('hidden')) closeModal();
+      }
+    });
+
+    const ui = {
+      appVersion: '1.0.1',
+      theme: 'dark',
+      lang: 'zh',           // Effective UI language: 'zh' | 'en'
+      tab: 'library',
+      query: '',
+      searching: false,
+      searchItems: [],
+      selectedId: '',
+      busyId: '',
+      busyPct: 0,
+      justInstalledId: '',
+      auditBusy: false,
+      junkBusy: false,
+      junkChecked: { shader: true, web: true, logs: true, workshop: true },
+      config: { theme: 'dark', lang: 'auto', steam_path_override: '', api_base: 'https://www.tweakcove.com', shield_enabled: false },
+      steamPathDetected: '',
+      matched: [],          // Locally installed Steam games matching trainers (sorted newest-installed first)
+      totalCount: 0,        // Static total badge (never exposes full R18 list)
+      steamGames: {},
+      audit: null,
+      junk: [],
+      syncNote: '',
+      syncing: true,
+      searchTimer: null,
+      updateInfo: null,
+      updatingSelf: false,
+      updatePct: 0,
+    };
+
+    const I18N = {
+      zh: {
+        tabLibrary: '修改器库',
+        tabSecurity: '安全与清理',
+        wishPool: '许愿池',
+        searchPlaceholder: '搜索游戏名或 Steam AppID...',
+        clearSearch: '清除搜索',
+        searchingCloud: '正在搜索云端库...',
+        searchCount: (n) => `搜索结果 · ${n} 款`,
+        installedCount: (n) => `本机已安装 · ${n} 款`,
+        catalogTotal: (n) => `已收录 ${n} 款`,
+        searchingTitle: (q) => `正在搜索「${q}」`,
+        searchingSub: '正在匹配云端修改器库...',
+        syncingTitle: '正在匹配本机 Steam 游戏',
+        syncingSub: '正在连接云端修改器库...',
+        emptySearchTitle: (q) => `未找到「${q}」`,
+        emptyNoSteamTitle: '未检测到本机 Steam 安装目录',
+        emptyNoMatchTitle: '本机暂无匹配已安装游戏',
+        emptySearchSub: '可提交免费许愿，我们会优先安排制作',
+        emptyNoSteamSub: '请手动选择 Steam 根目录，或直接在上方搜索游戏名 / AppID 安装',
+        emptyNoMatchSub: '可在上方搜索框直接输入游戏名 / AppID，或提交新游许愿',
+        pickSteamBtn: '选择 Steam 目录',
+        goSearchBtn: '去搜索游戏',
+        submitWishBtn: '提交新游许愿',
+        exploreEcoBtn: '关闭',
+        stNotInstalled: '未安装',
+        stUpdate: '有更新',
+        stInstalled: '已安装',
+        stReady: '可安装',
+        selectHint: '从左侧选择游戏，或直接搜索获取修改器',
+        btnUpdate: '一键更新',
+        btnInstall: '一键安装',
+        btnUninstall: '卸载',
+        btnInstalledGuide: '已安装 · 查看使用方法',
+        btnManualInstall: '手动选择目录安装',
+        installProgress: '安装进度',
+        wishModalTitle: '许愿新修改器',
+        wishGameLabel: '游戏名或 Steam AppID',
+        wishGamePh: '例如：鬼武者：剑之道 / 2638890',
+        wishNoteLabel: '需要的功能（选填）',
+        wishNotePh: '例如：经验倍率、无敌、一击必杀',
+        cancel: '取消',
+        submitFree: '免费提交',
+        wishRequired: '请填写游戏名或 AppID',
+        settingsTitle: '设置',
+        steamDirLabel: 'Steam 安装目录',
+        steamDirPh: '自动检测 Steam 路径',
+        choose: '选择',
+        langLabel: '界面语言',
+        langAuto: '跟随系统',
+        langZh: '简体中文',
+        langEn: 'English',
+        freeLight: '免费 · 轻量化',
+        checkUpdate: '检查更新',
+        save: '保存',
+        newVersion: '发现新版本',
+        updateNow: '一键更新并重启',
+        changelogFallback: '优化稳定性与交互体验。',
+        guideFallbackTitle: '使用方法',
+        openGameDir: '打开游戏目录',
+        gotIt: '知道了',
+        guardTitle: 'Steam 安全守护',
+        guardOnBadge: '托盘运行中',
+        guardOffBadge: '默认关闭',
+        guardOnSub: '点 × 最小化至托盘静默运行',
+        guardOffSub: '点 × 彻底退出进程，零后台驻留',
+        auditRunning: '体检中...',
+        auditNow: '立即体检',
+        auditToggleTitle: '开启/关闭守护',
+        cardCefName: '假红信拦截',
+        cardDllName: '可疑插件体检',
+        cardCfgName: 'Steam 配置审计',
+        cardReadyBadge: '就绪',
+        cardCefDef: '拦截伪造封禁弹窗与异常调试劫持',
+        cardDllDef: '检测 Steam 与游戏目录中的未知注入文件',
+        cardCfgDef: '检查启动项与核心配置文件完整性',
+        junkTitle: '轻量垃圾清理',
+        scanning: '扫描中...',
+        rescan: '重新扫描',
+        cleanNow: '一键清理',
+        noJunkWarn: '没有可清理的项目',
+        junkMap: {
+          shader: ['过期着色器缓存', '已卸载游戏着色器残留'],
+          web: ['浏览器与更新缓存', '网页与客户端临时缓存'],
+          logs: ['崩溃转储与日志', '历史故障转储与运行日志'],
+          workshop: ['下载与工坊临时残留', '未清理的下载中转文件'],
+        },
+        closeTip: '关闭提示',
+        minTitle: '最小化',
+        closeTitle: '关闭',
+        themeTitle: '切换深浅皮肤',
+        settingsTip: '设置',
+        viewAllOpts: (n) => `查看全部 ${n} 项完整功能 ›`,
+        fullAfterInstallHint: '安装后可查看完整功能与使用说明',
+        fullModalTitle: '完整功能清单',
+        ffLightLabel: '轻度护肝',
+        ffPowerLabel: '强力模式',
+        ffOtherLabel: '其他功能',
+        ffCountBadge: (n) => `共 ${n} 项`,
+        ffFooterNote: (hk) => `进入游戏后按 ${hk} 即可呼出菜单`,
+      },
+      en: {
+        tabLibrary: 'Trainers',
+        tabSecurity: 'Guard & Clean',
+        wishPool: 'Request',
+        searchPlaceholder: 'Search game or Steam AppID...',
+        clearSearch: 'Clear',
+        searchingCloud: 'Searching cloud library...',
+        searchCount: (n) => `Results · ${n}`,
+        installedCount: (n) => `Installed · ${n}`,
+        catalogTotal: (n) => `${n} total`,
+        searchingTitle: (q) => `Searching "${q}"`,
+        searchingSub: 'Matching cloud trainer library...',
+        syncingTitle: 'Matching installed Steam games',
+        syncingSub: 'Connecting to trainer library...',
+        emptySearchTitle: (q) => `No results for "${q}"`,
+        emptyNoSteamTitle: 'Steam folder not detected',
+        emptyNoMatchTitle: 'No matching installed games',
+        emptySearchSub: 'Submit a free game request and we will review it.',
+        emptyNoSteamSub: 'Select your Steam root folder, or search by game title / AppID above.',
+        emptyNoMatchSub: 'Search by title / AppID above, or submit a free request.',
+        pickSteamBtn: 'Choose Steam Folder',
+        goSearchBtn: 'Search Games',
+        submitWishBtn: 'Request Game',
+        exploreEcoBtn: 'Close',
+        stNotInstalled: 'Available',
+        stUpdate: 'Update',
+        stInstalled: 'Installed',
+        stReady: 'Ready',
+        selectHint: 'Pick a game on the left or search to install its trainer',
+        btnUpdate: 'Update',
+        btnInstall: 'Install',
+        btnUninstall: 'Uninstall',
+        btnInstalledGuide: 'Installed · Usage Guide',
+        btnManualInstall: 'Select Folder to Install',
+        installProgress: 'Installing',
+        wishModalTitle: 'Request a Trainer',
+        wishGameLabel: 'Game title or Steam AppID',
+        wishGamePh: 'e.g. Farthest Frontier / 1044720',
+        wishNoteLabel: 'Requested options (optional)',
+        wishNotePh: 'e.g. Speed boost, God Mode, Infinite Gold',
+        cancel: 'Cancel',
+        submitFree: 'Submit Free',
+        wishRequired: 'Please enter a game title or AppID',
+        settingsTitle: 'Settings',
+        steamDirLabel: 'Steam Directory',
+        steamDirPh: 'Auto-detect Steam path',
+        choose: 'Browse',
+        langLabel: 'Language',
+        langAuto: 'System Default',
+        langZh: '简体中文',
+        langEn: 'English',
+        freeLight: 'Free · Lightweight',
+        checkUpdate: 'Check Update',
+        save: 'Save',
+        newVersion: 'Update Available',
+        updateNow: 'Update & Restart',
+        changelogFallback: 'Stability and experience improvements.',
+        guideFallbackTitle: 'Usage Guide',
+        openGameDir: 'Open Game Folder',
+        gotIt: 'Done',
+        guardTitle: 'Steam Security Guard',
+        guardOnBadge: 'In Tray',
+        guardOffBadge: 'Off',
+        guardOnSub: 'Closing minimizes quietly to the system tray',
+        guardOffSub: 'Closing exits completely with zero background process',
+        auditRunning: 'Checking...',
+        auditNow: 'Check Now',
+        auditToggleTitle: 'Toggle guard mode',
+        cardCefName: 'Popup Guard',
+        cardDllName: 'DLL Check',
+        cardCfgName: 'Config Audit',
+        cardReadyBadge: 'Ready',
+        cardCefDef: 'Detects fake alert popups and debug flag hijacks',
+        cardDllDef: 'Scans Steam and game folders for unknown injected DLLs',
+        cardCfgDef: 'Audits launch entries and core Steam config files',
+        junkTitle: 'Junk Cleaner',
+        scanning: 'Scanning...',
+        rescan: 'Rescan',
+        cleanNow: 'Clean',
+        noJunkWarn: 'Nothing selected to clean',
+        junkMap: {
+          shader: ['Stale Shader Cache', 'Leftovers from uninstalled games'],
+          web: ['Browser & Update Cache', 'Temporary Steam web & client cache'],
+          logs: ['Crash Dumps & Logs', 'Old diagnostic dumps and logs'],
+          workshop: ['Download Temp Files', 'Unfinished staging leftovers'],
+        },
+        closeTip: 'Dismiss',
+        minTitle: 'Minimize',
+        closeTitle: 'Close',
+        themeTitle: 'Toggle theme',
+        settingsTip: 'Settings',
+        viewAllOpts: (n) => `View all ${n} options ›`,
+        fullAfterInstallHint: 'Full options & guide available after install',
+        fullModalTitle: 'Full Options List',
+        ffLightLabel: 'Casual QoL',
+        ffPowerLabel: 'Power Cheats',
+        ffOtherLabel: 'More Options',
+        ffCountBadge: (n) => `${n} total`,
+        ffFooterNote: (hk) => `Press ${hk} in-game anytime to open the menu`,
+      },
+    };
+
+    function t(key) {
+      const pack = I18N[ui.lang] || I18N.zh;
+      return pack[key] !== undefined ? pack[key] : (I18N.zh[key] ?? key);
+    }
+
+    function itemTitle(g) {
+      return ui.lang === 'en' ? (g.en_name || g.name) : g.name;
+    }
+
+    function itemSub(g) {
+      if (ui.lang === 'en') return 'AppID ' + g.appid;
+      return g.en_name || ('AppID ' + g.appid);
+    }
+
+    function itemFeatures(g) {
+      if (ui.lang === 'en' && Array.isArray(g.en_features) && g.en_features.length > 0) {
+        return g.en_features;
+      }
+      return Array.isArray(g.features) ? g.features : [];
+    }
+
+    function junkPair(it) {
+      const m = t('junkMap');
+      if (m && m[it.id]) return m[it.id];
+      return [it.name, it.sub];
+    }
+
+    function quickToggleLang() {
+      const next = ui.lang === 'en' ? 'zh' : 'en';
+      ui.lang = next;
+      ui.config.lang = next;
+      post({ action: 'set_lang', lang: next });
+      renderAll();
+    }
+
+    function setLangChoice(val) {
+      ui.config.lang = val;
+      if (val === 'zh' || val === 'en') ui.lang = val;
+      post({ action: 'set_lang', lang: val });
+      renderAll();
+    }
+
+    const FALLBACK_HUES = [
+      ['#D93848', '#7C1D28', '#1F0A0F'],
+      ['#14B8A6', '#114E4A', '#081C1E'],
+      ['#A855F7', '#4A1D6E', '#190B27'],
+      ['#E59934', '#784712', '#221407'],
+      ['#06B6D4', '#154E63', '#0B1D28'],
+      ['#10B981', '#14533C', '#091E16'],
+    ];
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function hueForApp(appid) {
+      let n = 0;
+      for (const ch of String(appid)) n = (n * 31 + ch.charCodeAt(0)) % 997;
+      return FALLBACK_HUES[n % FALLBACK_HUES.length];
+    }
+
+    function fallbackPosterSvg(item, large) {
+      const [, c1, c2] = hueForApp(item.appid);
+      const ch = (item.name || '?').slice(0, 1);
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+          <rect width="240" height="360" fill="url(#g)"/>
+          <circle cx="120" cy="146" r="56" fill="rgba(255,253,249,0.06)"/>
+          <text x="120" y="166" text-anchor="middle" fill="rgba(255,253,249,0.92)" font-family="Microsoft YaHei UI,sans-serif" font-size="62" font-weight="600">${ch}</text>
+          ${large ? `<text x="120" y="302" text-anchor="middle" fill="rgba(255,253,249,0.85)" font-family="Microsoft YaHei UI,sans-serif" font-size="16" font-weight="600">${(item.name || '').slice(0, 10)}</text>
+          <text x="120" y="326" text-anchor="middle" fill="rgba(255,253,249,0.58)" font-family="Consolas,monospace" font-size="12">AppID ${item.appid}</text>` : ''}
+        </svg>`
+      );
+    }
+
+    function coverSrc(appid) {
+      return `http://tcimg.localhost/cover/${encodeURIComponent(appid)}`;
+    }
+
+    function formatBytes(b) {
+      if (!b || b <= 0) return '0 MB';
+      if (b >= 1024 * 1024 * 1024) return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+      return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function showToast(tone, msg) {
+      const el = document.getElementById('toastBar');
+      const dot = tone === 'warn' ? 'var(--warn)' : (tone === 'info' ? 'var(--eco-star)' : 'var(--ok)');
+      el.innerHTML = `<span class="dot" style="background:${dot};"></span><span>${esc(msg)}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function tiltPoster(e, el) {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `rotateY(${(px * 8).toFixed(2)}deg) rotateX(${(-py * 8).toFixed(2)}deg) translateY(-3px)`;
+    }
+    function resetPoster(el) {
+      el.style.transform = 'rotateY(0deg) rotateX(0deg) translateY(0px)';
+    }
+
+    window.onToast = (d) => showToast(d.tone || 'ok', d.message || '');
+    window.onAuditDone = () => { ui.auditBusy = false; renderStage(); };
+    window.onJunkDone = () => { ui.junkBusy = false; renderStage(); };
+
+    window.onSearchResult = (d) => {
+      if ((d.query || '').trim() !== ui.query.trim()) return;
+      ui.searching = false;
+      ui.searchItems = Array.isArray(d.items) ? d.items : [];
+      if (ui.searchItems.length > 0 && !ui.searchItems.some(x => x.appid === ui.selectedId)) {
+        ui.selectedId = ui.searchItems[0].appid;
+      }
+      renderStage();
+    };
+
+    window.onReadme = (d) => {
+      openModal(`
+        <div class="modal-head">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.title || t('guideFallbackTitle'))}</span>
+            <span class="hotkey-chip mono" style="font-size:13px;">${esc(d.hotkey || 'F9')}</span>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="readme-body">${esc(d.content || '')}</div>
+        <div class="modal-foot" style="justify-content:space-between;">
+          <button class="btn-md-sec bevel-card" onclick="post({action:'open_game_dir',appid:'${esc(d.appid || '')}'})">${t('openGameDir')}</button>
+          <button class="btn-md-primary" onclick="closeModal()">${t('gotIt')}</button>
+        </div>
+      `);
+    };
+
+    window.onProgress = (d) => {
+      if (!d || d.appid !== ui.busyId) return;
+      const pct = Math.max(0, Math.min(100, Number(d.percent || 0)));
+      ui.busyPct = pct;
+      const el = document.getElementById('gemPct');
+      if (el) el.textContent = pct + '%';
+    };
+
+    window.onUpdateAvailable = (d) => {
+      if (!d || !d.info) return;
+      ui.updateInfo = d.info;
+      const pill = document.getElementById('updatePill');
+      if (pill) {
+        pill.textContent = '↑ v' + String(d.info.version || '').replace(/^v/i, '');
+        pill.classList.remove('hidden');
+      }
+      if (d.open_modal) openUpdateModal();
+    };
+
+    window.onUpdateProgress = (d) => {
+      const pct = Math.max(0, Math.min(100, Number((d && d.percent) || 0)));
+      ui.updatePct = pct;
+      const el = document.getElementById('updGemPct');
+      if (el) el.textContent = pct + '%';
+    };
+
+    window.onUpdateDone = (d) => {
+      ui.updatingSelf = false;
+      ui.updatePct = 0;
+      if (d && !d.ok && ui.updateInfo) openUpdateModal();
+    };
+
+    window.onActionDone = (d) => {
+      ui.busyId = '';
+      ui.busyPct = 0;
+      if (d && d.ok && d.deployed) {
+        ui.justInstalledId = d.appid || '';
+      } else if (d && d.ok && d.deployed === false && ui.justInstalledId === d.appid) {
+        ui.justInstalledId = '';
+      }
+      renderStage();
+    };
+
+    window.onState = (snap) => {
+      ui.appVersion = snap.app_version || '1.0.1';
+      ui.config = snap.config || ui.config;
+      ui.theme = ui.config.theme === 'light' ? 'light' : 'dark';
+      ui.lang = snap.effective_lang === 'en' ? 'en' : 'zh';
+      document.getElementById('app').setAttribute('data-theme', ui.theme);
+      ui.steamPathDetected = snap.steam_path_detected || '';
+      ui.matched = Array.isArray(snap.matched) ? snap.matched : [];
+      ui.totalCount = Number(snap.total_catalog_count || 0);
+      ui.steamGames = snap.steam_games || {};
+      ui.audit = snap.audit || null;
+      ui.junk = Array.isArray(snap.junk) ? snap.junk : [];
+      ui.syncNote = snap.sync_note || '';
+      ui.syncing = !!snap.syncing;
+      renderAll();
+    };
+
+    function onSearchInput(val) {
+      ui.query = val;
+      clearTimeout(ui.searchTimer);
+      const trimmed = val.trim();
+      if (!trimmed) {
+        ui.searching = false;
+        ui.searchItems = [];
+        renderStage();
+        return;
+      }
+      ui.searching = true;
+      renderStage();
+      ui.searchTimer = setTimeout(() => {
+        post({ action: 'search', query: trimmed });
+      }, 200);
+    }
+
+    function clearSearch() {
+      ui.query = '';
+      ui.searching = false;
+      ui.searchItems = [];
+      renderStage();
+    }
+
+    function toggleTheme() {
+      ui.theme = ui.theme === 'dark' ? 'light' : 'dark';
+      document.getElementById('app').setAttribute('data-theme', ui.theme);
+      post({ action: 'set_theme', theme: ui.theme });
+      renderAll();
+    }
+
+    function setTab(t) { ui.tab = t; renderAll(); }
+    function selectGame(id) {
+      if (ui.selectedId === id) return;
+      ui.selectedId = id;
+      ui.justInstalledId = '';
+
+      // Update active row in-place inside .list-scroll (zero DOM rebuild, zero scroll jump!)
+      const rows = document.querySelectorAll('.list-row[data-appid]');
+      const [darkGlow] = hueForApp(id);
+      const barColor = ui.theme === 'dark' ? darkGlow : '#C86446';
+      rows.forEach((row) => {
+        const isSel = row.getAttribute('data-appid') === id;
+        row.classList.toggle('active', isSel);
+        const existingBar = row.querySelector('.active-bar');
+        if (isSel && !existingBar) {
+          const bar = document.createElement('span');
+          bar.className = 'active-bar';
+          bar.style.background = barColor;
+          bar.style.boxShadow = `0 0 12px ${barColor}`;
+          row.prepend(bar);
+        } else if (!isSel && existingBar) {
+          existingBar.remove();
+        }
+      });
+
+      const isSearchMode = ui.query.trim().length > 0;
+      const list = isSearchMode ? ui.searchItems : ui.matched;
+      const active = list.find(g => g.appid === id) || null;
+      const pane = document.getElementById('detailPane');
+      if (pane && active) {
+        pane.outerHTML = renderDetailPane(active);
+      } else {
+        renderStage();
+      }
+    }
+
+    function renderGemProgressBtn(pct) {
+      return `
+        <div class="cta-progress" aria-label="安装进度">
+          <div class="gem-orbit">
+            <div class="gem-ring">
+              <span class="gem-dot" style="transform:rotate(0deg) translateY(-18.5px);animation-delay:0s;"></span>
+              <span class="gem-dot" style="transform:rotate(120deg) translateY(-18.5px);animation-delay:0.45s;"></span>
+              <span class="gem-dot" style="transform:rotate(240deg) translateY(-18.5px);animation-delay:0.9s;"></span>
+            </div>
+            <div class="gem-ring layer-b">
+              <span class="gem-dot" style="transform:rotate(60deg) translateY(-15.5px);animation-delay:0.22s;"></span>
+              <span class="gem-dot" style="transform:rotate(180deg) translateY(-15.5px);animation-delay:0.67s;"></span>
+              <span class="gem-dot" style="transform:rotate(300deg) translateY(-15.5px);animation-delay:1.12s;"></span>
+            </div>
+            <span id="gemPct" class="gem-pct mono">${pct}%</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerInstall(appid) {
+      ui.busyId = appid;
+      ui.busyPct = 1;
+      renderStage();
+      post({ action: 'deploy_steam', appid });
+    }
+    function triggerUninstall(appid) {
+      ui.busyId = appid;
+      ui.busyPct = 0;
+      renderStage();
+      post({ action: 'uninstall_steam', appid });
+    }
+    function triggerManual(appid) {
+      ui.busyId = appid;
+      ui.busyPct = 1;
+      renderStage();
+      post({ action: 'manual_install', appid });
+    }
+
+    function parseFullFeatures(g) {
+      const raw = ui.lang === 'en' ? g.en_full_features : g.full_features;
+      const clean = (arr) => Array.isArray(arr) ? arr.map(v => String(v || '').trim()).filter(Boolean) : [];
+      if (!raw || (typeof raw !== 'object')) {
+        return { light: [], power: [], other: [], total: 0 };
+      }
+      if (Array.isArray(raw)) {
+        const other = clean(raw);
+        return { light: [], power: [], other, total: other.length };
+      }
+      const light = clean(raw.light);
+      const power = clean(raw.power);
+      const other = clean(raw.other);
+      return { light, power, other, total: light.length + power.length + other.length };
+    }
+
+    function openFullFeaturesModal(appid) {
+      const isSearchMode = ui.query.trim().length > 0;
+      const list = isSearchMode ? ui.searchItems : ui.matched;
+      const g = list.find(x => x.appid === appid) || ui.matched.find(x => x.appid === appid) || ui.searchItems.find(x => x.appid === appid);
+      if (!g) return;
+      const ff = parseFullFeatures(g);
+      if (ff.total === 0) return;
+
+      const renderGroup = (items, cls, label) => {
+        if (!items.length) return '';
+        return `
+          <div>
+            ${label ? `<div class="ff-group-label ${cls}">${esc(label)} · <span class="mono">${items.length}</span></div>` : ''}
+            <div class="ff-list">
+              ${items.map((txt, idx) => `
+                <div class="ff-row">
+                  <span class="ff-idx ${cls === 'power' ? 'power' : ''} mono">${idx + 1}</span>
+                  <span>${esc(txt)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      const hasSplit = ff.light.length > 0 || ff.power.length > 0;
+      openModal(`
+        <div class="modal-head">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <span class="modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(itemTitle(g))}</span>
+            <span class="hotkey-chip mono" style="font-size:12.5px;">${t('ffCountBadge')(ff.total)}</span>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="ff-scroll">
+          ${renderGroup(ff.light, 'light', t('ffLightLabel'))}
+          ${renderGroup(ff.power, 'power', t('ffPowerLabel'))}
+          ${renderGroup(ff.other, 'other', hasSplit ? t('ffOtherLabel') : '')}
+        </div>
+        <div class="modal-foot" style="justify-content:space-between;align-items:center;">
+          <span style="font-size:12.5px;color:var(--ink-3);">${t('ffFooterNote')(esc(g.hotkey || 'F9'))}</span>
+          <button class="btn-md-primary" onclick="closeModal()">${t('gotIt')}</button>
+        </div>
+      `, true);
+    }
+
+    function openModal(html, wide) {
+      const card = document.getElementById('modalCard');
+      card.classList.toggle('wide', !!wide);
+      card.innerHTML = html;
+      document.getElementById('modalMask').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modalMask').classList.add('hidden'); }
+
+    function openWishModal(prefill) {
+      openModal(`
+        <div class="modal-head">
+          <span class="modal-title">${t('wishModalTitle')}</span>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div>
+          <label class="field-label">${t('wishGameLabel')}</label>
+          <input id="wGame" value="${esc(prefill || '')}" placeholder="${t('wishGamePh')}" class="recess-input field-input" />
+        </div>
+        <div>
+          <label class="field-label">${t('wishNoteLabel')}</label>
+          <textarea id="wNote" rows="3" placeholder="${t('wishNotePh')}" class="recess-input field-textarea"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-md-sec bevel-card" onclick="closeModal()">${t('cancel')}</button>
+          <button class="btn-md-primary" onclick="submitWish()">${t('submitFree')}</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('wGame')?.focus(), 20);
+    }
+
+    function submitWish() {
+      const g = (document.getElementById('wGame')?.value || '').trim();
+      const n = (document.getElementById('wNote')?.value || '').trim();
+      if (!g) { showToast('warn', t('wishRequired')); return; }
+      closeModal();
+      post({ action: 'submit_wish', game_name: g, note: n });
+    }
+
+    function openSettingsModal() {
+      const curSteam = ui.config.steam_path_override || ui.steamPathDetected || '';
+      const curLang = ui.config.lang || 'auto';
+      openModal(`
+        <div class="modal-head">
+          <span class="modal-title">${t('settingsTitle')}</span>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div>
+          <label class="field-label">${t('steamDirLabel')}</label>
+          <div style="display:flex;gap:8px;">
+            <input id="sSteam" value="${esc(curSteam)}" placeholder="${t('steamDirPh')}" class="recess-input field-input mono" style="flex:1;" />
+            <button class="btn-md-sec bevel-card" onclick="post({action:'pick_steam_dir'});closeModal();">${t('choose')}</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">${t('langLabel')}</label>
+          <div style="display:flex;gap:8px;">
+            <button class="${curLang === 'auto' ? 'btn-md-primary' : 'btn-md-sec bevel-card'}" style="flex:1;" onclick="setLangChoice('auto');openSettingsModal();">${t('langAuto')}</button>
+            <button class="${curLang === 'zh' ? 'btn-md-primary' : 'btn-md-sec bevel-card'}" style="flex:1;" onclick="setLangChoice('zh');openSettingsModal();">${t('langZh')}</button>
+            <button class="${curLang === 'en' ? 'btn-md-primary' : 'btn-md-sec bevel-card'}" style="flex:1;" onclick="setLangChoice('en');openSettingsModal();">${t('langEn')}</button>
+          </div>
+        </div>
+        <div style="padding-top:14px;border-top:1px solid var(--hairline);display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-weight:600;font-size:14.5px;">TweakCove <span class="mono" style="color:var(--ink-2);font-weight:500;">v${esc(ui.appVersion)}</span></div>
+            <div style="font-size:13px;color:var(--ink-3);margin-top:2px;">${t('freeLight')}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-md-sec bevel-card" onclick="post({action:'check_update'})">${t('checkUpdate')}</button>
+            <button class="btn-md-primary" onclick="saveSettings()">${t('save')}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveSettings() {
+      const sSteam = (document.getElementById('sSteam')?.value || '').trim();
+      closeModal();
+      post({ action: 'save_settings', steam_path: sSteam, api_base: ui.config.api_base });
+    }
+
+    function openUpdateModal() {
+      if (!ui.updateInfo) return;
+      const ver = 'v' + String(ui.updateInfo.version || '').replace(/^v/i, '');
+      const btnHtml = ui.updatingSelf
+        ? `<div class="cta-progress" style="flex:none;width:100%;height:46px;">
+            <div class="gem-orbit">
+              <div class="gem-ring">
+                <span class="gem-dot" style="transform:rotate(0deg) translateY(-18.5px);animation-delay:0s;"></span>
+                <span class="gem-dot" style="transform:rotate(120deg) translateY(-18.5px);animation-delay:0.45s;"></span>
+                <span class="gem-dot" style="transform:rotate(240deg) translateY(-18.5px);animation-delay:0.9s;"></span>
+              </div>
+              <div class="gem-ring layer-b">
+                <span class="gem-dot" style="transform:rotate(60deg) translateY(-15.5px);animation-delay:0.22s;"></span>
+                <span class="gem-dot" style="transform:rotate(180deg) translateY(-15.5px);animation-delay:0.67s;"></span>
+                <span class="gem-dot" style="transform:rotate(300deg) translateY(-15.5px);animation-delay:1.12s;"></span>
+              </div>
+              <span id="updGemPct" class="gem-pct mono">${ui.updatePct}%</span>
+            </div>
+          </div>`
+        : `<button class="cta-primary" style="flex:none;width:100%;height:46px;" onclick="startSelfUpdate()">${t('updateNow')}</button>`;
+
+      openModal(`
+        <div class="modal-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="modal-title">${t('newVersion')}</span>
+            <span class="hotkey-chip mono" style="font-size:13px;">v${esc(ui.appVersion)} → ${esc(ver)}</span>
+          </div>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="readme-body" style="max-height:200px;">${esc(ui.updateInfo.changelog || t('changelogFallback'))}</div>
+        ${btnHtml}
+      `);
+    }
+
+    function startSelfUpdate() {
+      ui.updatingSelf = true;
+      ui.updatePct = 1;
+      openUpdateModal();
+      post({ action: 'perform_self_update' });
+    }
+
+    function renderTopChrome() {
+      document.documentElement.lang = ui.lang === 'en' ? 'en' : 'zh-CN';
+      const tabs = [
+        { id: 'library', label: t('tabLibrary') },
+        { id: 'security', label: t('tabSecurity') },
+      ];
+      document.getElementById('topNav').innerHTML = tabs.map(tb =>
+        `<button class="nav-btn ${ui.tab === tb.id ? 'active' : ''}" onclick="setTab('${tb.id}')">${tb.label}</button>`
+      ).join('');
+
+      const wishText = document.getElementById('wishBtnText');
+      if (wishText) wishText.textContent = t('wishPool');
+
+      const langBtn = document.getElementById('langBtn');
+      if (langBtn) langBtn.textContent = ui.lang === 'en' ? '中' : 'EN';
+
+      const settingsBtn = document.getElementById('settingsBtn');
+      if (settingsBtn) settingsBtn.title = t('settingsTip');
+
+      const minBtn = document.getElementById('minBtn');
+      if (minBtn) minBtn.title = t('minTitle');
+
+      const closeBtn = document.getElementById('closeBtn');
+      if (closeBtn) closeBtn.title = t('closeTitle');
+
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.title = t('themeTitle');
+      themeBtn.innerHTML = ui.theme === 'dark'
+        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    }
+
+    function renderDetailPane(active) {
+      if (!active) {
+        return `
+          <section id="detailPane" class="pane-right" style="justify-content:center;align-items:center;text-align:center;">
+            <div style="color:var(--ink-3);font-size:15px;">${t('selectHint')}</div>
+          </section>
+        `;
+      }
+      const loc = ui.steamGames[active.appid];
+      const depVer = loc && loc.deployed_version;
+      const isInstalled = !!depVer;
+      const hasUpd = isInstalled && depVer !== active.version;
+      const isBusy = ui.busyId === active.appid;
+      const showPostInstall = ui.lang !== 'en' && ui.justInstalledId === active.appid && isInstalled;
+      const title = itemTitle(active);
+      const feats = itemFeatures(active);
+      const ff = parseFullFeatures(active);
+      const heroFb = fallbackPosterSvg({ appid: active.appid, name: title }, true);
+      const src = coverSrc(active.appid);
+
+      return `
+        <section id="detailPane" class="pane-right">
+          <div class="hero-backdrop-wrap">
+            <img class="hero-backdrop-img" src="${src}" onerror="this.onerror=null;this.src='${heroFb}'" alt="" />
+          </div>
+
+          <div class="detail-top">
+            <div class="poster-stage">
+              <div class="hero-poster" onmousemove="tiltPoster(event,this)" onmouseleave="resetPoster(this)">
+                <img src="${src}" onerror="this.onerror=null;this.src='${heroFb}'" alt="" />
+              </div>
+            </div>
+
+            <h2 class="hero-title">${esc(title)}</h2>
+
+            <div class="hero-meta">
+              <span class="meta-chip mono">${hasUpd ? `${esc(depVer)} → ${esc(active.version)}` : esc(active.version)}</span>
+              <span class="hotkey-chip mono">${esc(active.hotkey || 'F9')}</span>
+              <span class="meta-chip mono">AppID ${esc(active.appid)}</span>
+            </div>
+
+            <div class="feat-list">
+              ${feats.slice(0, 5).map(f => `<span class="feat-pill">${esc(f)}</span>`).join('')}
+            </div>
+
+            ${ff.total > 0
+              ? `<button class="feat-more-btn" onclick="openFullFeaturesModal('${esc(active.appid)}')">${t('viewAllOpts')(ff.total)}</button>`
+              : `<div class="feat-more-hint">${t('fullAfterInstallHint')}</div>`}
+          </div>
+
+          <div class="detail-bottom">
+            ${loc ? `
+              <div class="action-row">
+                ${isBusy ? renderGemProgressBtn(ui.busyPct) : (hasUpd ? `
+                  <button class="cta-update" onclick="triggerInstall('${esc(active.appid)}')">${t('btnUpdate')}</button>
+                  <button class="btn-uninstall bevel-card" onclick="triggerUninstall('${esc(active.appid)}')">${t('btnUninstall')}</button>
+                ` : (isInstalled ? `
+                  <button class="cta-guide" onclick="post({action:'read_readme',appid:'${esc(active.appid)}'})">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>${t('btnInstalledGuide')}</span>
+                  </button>
+                  <button class="btn-uninstall bevel-card" onclick="triggerUninstall('${esc(active.appid)}')">${t('btnUninstall')}</button>
+                ` : `
+                  <button class="cta-primary" onclick="triggerInstall('${esc(active.appid)}')">${t('btnInstall')}</button>
+                `))}
+              </div>
+            ` : `
+              ${isBusy ? `<div class="action-row">${renderGemProgressBtn(ui.busyPct)}</div>` : `
+                <button class="cta-manual" onclick="triggerManual('${esc(active.appid)}')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  <span>${t('btnManualInstall')}</span>
+                </button>
+              `}
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLibrary() {
+      const isSearchMode = ui.query.trim().length > 0;
+      const list = isSearchMode ? ui.searchItems : ui.matched;
+      const active = list.find(g => g.appid === ui.selectedId) || list[0] || null;
+      if (active) ui.selectedId = active.appid;
+
+      const leftHtml = `
+        <section class="pane-left">
+          <div class="split-seam"></div>
+          <div class="search-wrap">
+            <div class="search-box">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="fastSearch" class="recess-input search-input" value="${esc(ui.query)}" oninput="onSearchInput(this.value)" placeholder="${t('searchPlaceholder')}" />
+              ${ui.query ? `<button class="search-clear" onclick="clearSearch()" title="${t('clearSearch')}">✕</button>` : ''}
+            </div>
+            <div class="meta-strip">
+              <div class="strip-left">
+                <span class="dot" style="background:${ui.steamPathDetected ? 'var(--ok)' : 'var(--ink-3)'};"></span>
+                <span>${isSearchMode
+                  ? (ui.searching ? t('searchingCloud') : t('searchCount')(list.length))
+                  : t('installedCount')(ui.matched.length)}</span>
+              </div>
+              <span class="strip-count mono">${t('catalogTotal')(ui.totalCount)}</span>
+            </div>
+          </div>
+
+          <div class="list-scroll">
+            ${isSearchMode && ui.searching ? `
+              <div class="empty-box bevel-card">
+                <div class="empty-title">${t('searchingTitle')(esc(ui.query))}</div>
+                <div class="empty-sub">${t('searchingSub')}</div>
+              </div>
+            ` : (!isSearchMode && ui.syncing && list.length === 0 ? `
+              <div class="empty-box bevel-card">
+                <div class="empty-title">${t('syncingTitle')}</div>
+                <div class="empty-sub">${t('syncingSub')}</div>
+              </div>
+            ` : (list.length === 0 ? `
+              <div class="empty-box bevel-card">
+                <div class="empty-title">${isSearchMode
+                  ? t('emptySearchTitle')(esc(ui.query))
+                  : (!ui.steamPathDetected ? t('emptyNoSteamTitle') : t('emptyNoMatchTitle'))}</div>
+                <div class="empty-sub">${isSearchMode
+                  ? t('emptySearchSub')
+                  : (!ui.steamPathDetected ? t('emptyNoSteamSub') : t('emptyNoMatchSub'))}</div>
+                <div class="empty-actions">
+                  ${!isSearchMode && !ui.steamPathDetected
+                    ? `<button class="btn-md-primary" onclick="post({action:'pick_steam_dir'})">${t('pickSteamBtn')}</button>
+                       <button class="btn-md-sec bevel-card" onclick="document.getElementById('fastSearch')?.focus()">${t('goSearchBtn')}</button>`
+                    : `<button class="btn-md-primary" onclick="openWishModal('${esc(ui.query)}')">${t('submitWishBtn')}</button>`}
+                </div>
+              </div>
+            ` : list.map(g => {
+              const isSel = active && g.appid === active.appid;
+              const loc = ui.steamGames[g.appid];
+              const depVer = loc && loc.deployed_version;
+              const hasUpd = depVer && depVer !== g.version;
+              const [darkGlow] = hueForApp(g.appid);
+              const barColor = ui.theme === 'dark' ? darkGlow : '#C86446';
+
+              let statusHtml = `<span class="row-status" style="color:var(--ink-3);background:var(--bg-recess);">${t('stNotInstalled')}</span>`;
+              if (hasUpd) {
+                statusHtml = `<span class="row-status" style="color:var(--warn);background:var(--warn-bg);"><span class="dot" style="background:var(--warn);"></span>${t('stUpdate')}</span>`;
+              } else if (depVer) {
+                statusHtml = `<span class="row-status" style="color:var(--ok);background:var(--ok-bg);"><span class="dot" style="background:var(--ok);"></span>${t('stInstalled')}</span>`;
+              } else if (loc) {
+                statusHtml = `<span class="row-status" style="color:var(--ink-2);background:var(--bg-recess);"><span class="dot" style="background:var(--ok);opacity:0.7;"></span>${t('stReady')}</span>`;
+              }
+
+              const title = itemTitle(g);
+              const sub = itemSub(g);
+              const fb = fallbackPosterSvg({ appid: g.appid, name: title }, false);
+              return `
+                <div class="list-row spotlight ${isSel ? 'active' : ''}" data-appid="${esc(g.appid)}" onclick="selectGame('${esc(g.appid)}')">
+                  ${isSel ? `<span class="active-bar" style="background:${barColor};box-shadow:0 0 12px ${barColor};"></span>` : ''}
+                  <div class="row-main">
+                    <img class="thumb" src="${coverSrc(g.appid)}" onerror="this.onerror=null;this.src='${fb}'" alt="" />
+                    <div class="row-text">
+                      <div class="row-title">${esc(title)}</div>
+                      <div class="row-meta">
+                        <span style="overflow:hidden;text-overflow:ellipsis;">${esc(sub)}</span>
+                        <span>·</span>
+                        <span class="mono">${esc(g.version)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  ${statusHtml}
+                </div>
+              `;
+            }).join('')))}
+          </div>
+        </section>
+      `;
+
+      return leftHtml + renderDetailPane(active);
+    }
+
+    function renderSecurity() {
+      const on = !!ui.config.shield_enabled;
+      const cards = ui.audit ? ui.audit.cards : [
+        { id: 'cef', ok: true, badge: t('cardReadyBadge'), detail: t('cardCefDef') },
+        { id: 'dll', ok: true, badge: t('cardReadyBadge'), detail: t('cardDllDef') },
+        { id: 'cfg', ok: true, badge: t('cardReadyBadge'), detail: t('cardCfgDef') },
+      ];
+      const names = { cef: t('cardCefName'), dll: t('cardDllName'), cfg: t('cardCfgName') };
+
+      const selBytes = ui.junk.reduce((acc, it) => acc + (ui.junkChecked[it.id] !== false ? (it.bytes || 0) : 0), 0);
+      const maxBytes = Math.max(1, ...ui.junk.map(it => it.bytes || 0));
+
+      return `
+        <div class="sec-scroll">
+          <section class="sec-card bevel-card spotlight">
+            <div class="sec-head">
+              <div class="sec-title-row">
+                <div class="shield-ico ${on ? 'on' : ''}">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="sec-h2">${t('guardTitle')}</span>
+                    <span class="badge ${on ? 'ok' : ''}">${on ? t('guardOnBadge') : t('guardOffBadge')}</span>
+                  </div>
+                  <div class="sec-sub">${on ? t('guardOnSub') : t('guardOffSub')}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:14px;">
+                <button class="btn-md-sec bevel-card" ${ui.auditBusy ? 'disabled' : ''} onclick="ui.auditBusy=true;renderStage();post({action:'run_audit'});">
+                  ${ui.auditBusy ? t('auditRunning') : t('auditNow')}
+                </button>
+                <button class="switch ${on ? 'on' : ''}" onclick="post({action:'toggle_shield'})" title="${t('auditToggleTitle')}">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            ${ui.audit ? `
+              <div class="audit-banner ${ui.audit.all_ok ? '' : 'warn'}">
+                <span>${esc(ui.audit.summary)}</span>
+                <button class="banner-close" onclick="post({action:'dismiss_audit'})" title="${t('closeTip')}">✕</button>
+              </div>
+            ` : ''}
+
+            <div class="grid-3">
+              ${cards.map(c => `
+                <div class="cap-item">
+                  <div class="cap-top">
+                    <span class="cap-name">${esc(names[c.id] || c.id)}</span>
+                    <span style="font-size:13px;font-weight:600;color:${c.ok ? 'var(--ok)' : 'var(--warn)'};">${esc(c.badge)}</span>
+                  </div>
+                  <div class="cap-desc">${esc(c.detail)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="sec-card bevel-card spotlight">
+            <div class="sec-head">
+              <div style="display:flex;align-items:baseline;gap:14px;">
+                <span class="sec-h2">${t('junkTitle')}</span>
+                <span class="junk-size mono" style="color:${selBytes > 0 ? 'var(--ink-1)' : 'var(--ok)'};">${formatBytes(selBytes)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button class="btn-md-sec bevel-card" ${ui.junkBusy ? 'disabled' : ''} onclick="ui.junkBusy=true;renderStage();post({action:'scan_junk'});">
+                  ${ui.junkBusy ? t('scanning') : t('rescan')}
+                </button>
+                <button class="btn-md-primary" ${ui.junkBusy || selBytes <= 0 ? 'disabled' : ''} onclick="runCleanJunk()">${t('cleanNow')}</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              ${ui.junk.map(it => {
+                const chk = ui.junkChecked[it.id] !== false;
+                const pct = it.bytes > 0 ? Math.max(6, Math.round((it.bytes / maxBytes) * 100)) : 0;
+                const [jName, jSub] = junkPair(it);
+                return `
+                  <label class="junk-row">
+                    <div class="junk-top">
+                      <div class="junk-left">
+                        <input type="checkbox" ${chk ? 'checked' : ''} onchange="ui.junkChecked['${esc(it.id)}']=this.checked;renderStage();" />
+                        <div style="min-width:0;">
+                          <div class="junk-name">${esc(jName)}</div>
+                          <div class="junk-sub">${esc(jSub)}</div>
+                        </div>
+                      </div>
+                      <span class="mono" style="font-size:13.5px;font-weight:600;color:var(--ink-2);flex-shrink:0;">${formatBytes(it.bytes)}</span>
+                    </div>
+                    <div class="junk-bar-track">
+                      <div class="junk-bar-fill" style="width:${chk ? pct : 0}%;"></div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function runCleanJunk() {
+      const ids = ui.junk.filter(it => ui.junkChecked[it.id] !== false && it.bytes > 0).map(it => it.id);
+      if (ids.length === 0) { showToast('warn', t('noJunkWarn')); return; }
+      ui.junkBusy = true;
+      renderStage();
+      post({ action: 'clean_junk', ids });
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('stage');
+      const prevListScroll = stage.querySelector('.list-scroll')?.scrollTop || 0;
+      const prevSecScroll = stage.querySelector('.sec-scroll')?.scrollTop || 0;
+      stage.innerHTML = ui.tab === 'library' ? renderLibrary() : renderSecurity();
+      const newList = stage.querySelector('.list-scroll');
+      if (newList && prevListScroll > 0) newList.scrollTop = prevListScroll;
+      const newSec = stage.querySelector('.sec-scroll');
+      if (newSec && prevSecScroll > 0) newSec.scrollTop = prevSecScroll;
+      if (ui.tab === 'library' && ui.query) {
+        const inp = document.getElementById('fastSearch');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    }
+
+    function renderAll() {
+      renderTopChrome();
+      renderStage();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

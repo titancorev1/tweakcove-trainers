@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-29
+- **Open-Source Desktop Client (MIT)**: Published the sanitized Rust desktop client source code (`./client/`) under the [MIT License](./LICENSE) for full transparency and independent security review.
 - **RimWorld (`294100`, v1.0)**: Added standalone trainer for the December 2026 **RimWorld 1.7 engine update**. Requires zero Harmony or Steam Workshop dependencies, writes zero custom save data, and bundles 35 verified QoL and power options (enable once under Mods on the main menu).
 - **777 HERO ~The One Who Defies Time~ (`5457010`, v1.0)**: Added lightweight single-file trainer with painless auto-battle, faster pace, luck boosts, and resource actions.
 - **Summit's Wrong (`5672650`, v1.0)**: Added solo expedition relief trainer (stay warm, winch/climb boost, refuel & repair van, self-rescue, repel wildlife) with automatic co-op lock.

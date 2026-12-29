@@ -4,6 +4,19 @@
 
 **官方网址：** [中文官网](https://www.tweakcove.com/) · [English Site](https://www.tweakcove.com/en/) · [安全说明](https://www.tweakcove.com/security) · [全部修改器库](https://www.tweakcove.com/trainers)
 
+## 桌面客户端开源（MIT 协议）
+
+本仓库同时公开了脱敏后的 TweakCove Windows 桌面客户端源码，位于 [`./client/`](./client/) 目录，采用 [MIT 开源协议](./LICENSE)。
+
+- **技术架构**：原生 Rust（`tao` + `wry` / 系统 WebView2 + `windows-sys`），不捆绑臃肿浏览器内核，生成约 1 MB 的绿色单文件
+- **透明可审计**：任何人都可以审查客户端如何识别 Steam 目录、下载校验修改器 SHA-256、备份与一键还原卸载，确认无隐藏后台、无广告、无数据收集
+- **自行编译**（需 Windows MSVC 与 Rust 环境）：
+  ```powershell
+  cd client
+  cargo build --release
+  ```
+- **开源范围说明**：MIT 协议仅覆盖桌面客户端源码；各款修改器本体提供完整 SHA-256 指纹与 VirusTotal 查验直链，详见 [CHECKSUMS.md](./CHECKSUMS.md)。
+
 ## 已公开全年龄单机修改器（共 25 款）
 
 | 游戏 | AppID | 版本 | 热键 | 核心亮点 | 校验 |
@@ -35,6 +48,8 @@
 | [王国：两位君主](https://www.tweakcove.com/trainer/701160-kingdom-two-crowns) | `701160` | `v1.0` | `F9` | 钱袋翻倍、坐骑加速、无限金币、君主无敌 | [SHA-256](https://www.virustotal.com/gui/file/d11ea265e5b7d2aad22484eadf5ebb124d8720563d223bb8c6d5fdf590dbcc4f) |
 
 ## 更多文档
+- [`./client/`](./client/) — TweakCove Windows 桌面客户端脱敏源码（Rust，MIT 协议）
+- [LICENSE](./LICENSE) — MIT 开源协议文本
 - [CHECKSUMS.md](./CHECKSUMS.md) — 全部公开包的完整 SHA-256 校验值与 VirusTotal 查验直链
 - [SECURITY.md](./SECURITY.md) — 安全承诺、工作原理与误报说明
 - [CHANGELOG.md](./CHANGELOG.md) — 近期更新日志

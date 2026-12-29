@@ -4,7 +4,20 @@
 
 **Official Website:** [www.tweakcove.com/en/](https://www.tweakcove.com/en/) · [中文官网](https://www.tweakcove.com/) · [Security & Verification](https://www.tweakcove.com/en/security) · [Full Catalog](https://www.tweakcove.com/en/trainers)
 
-This public repository serves as a **transparent verification hub** for players and researchers: every publicly listed single-player trainer includes its version, hotkey, feature summary, official SHA-256 digests, and direct VirusTotal lookup links.
+This public repository serves as both the **MIT-licensed open-source desktop client** (`./client/`) and a **transparent verification hub** for players and researchers: every publicly listed single-player trainer includes its version, hotkey, feature summary, official SHA-256 digests, and direct VirusTotal lookup links.
+
+## Open-Source Desktop Client (MIT License)
+
+The sanitized Windows desktop manager source code is available right here in [`./client/`](./client/) under the [MIT License](./LICENSE).
+
+- **Stack**: Native Rust (`tao` + `wry` / Windows WebView2 + `windows-sys`) — zero heavy Chromium bundling, ~1 MB portable `.exe`
+- **Transparency**: Anyone can audit how TweakCove locates Steam games, downloads trainer packages, verifies SHA-256 checksums, backs up replaced files, and performs clean one-click uninstalls
+- **Build from source** (Windows MSVC + Rust toolchain):
+  ```powershell
+  cd client
+  cargo build --release
+  ```
+- **Scope note**: Only the desktop client source code is open-sourced under MIT. Individual trainer payloads are tracked via SHA-256 digests and VirusTotal lookup links in [CHECKSUMS.md](./CHECKSUMS.md).
 
 ## Why TweakCove?
 
@@ -49,6 +62,8 @@ This public repository serves as a **transparent verification hub** for players 
 | [Kingdom Two Crowns](https://www.tweakcove.com/en/trainer/701160-kingdom-two-crowns) | `701160` | `v1.0` | `F9` | 2x Coin Pouch, Mount Speed, Infinite Coins, God Mode | [SHA-256](https://www.virustotal.com/gui/file/d11ea265e5b7d2aad22484eadf5ebb124d8720563d223bb8c6d5fdf590dbcc4f) |
 
 ## Documentation
+- [`./client/`](./client/) — Open-source TweakCove Windows desktop client source (Rust, MIT License)
+- [LICENSE](./LICENSE) — MIT License covering the desktop client source code
 - [CHECKSUMS.md](./CHECKSUMS.md) — Complete SHA-256 digests for every package and payload file
 - [SECURITY.md](./SECURITY.md) — Safety commitments, co-op locking, and false-positive notes
 - [CHANGELOG.md](./CHANGELOG.md) — Recent releases and engine update notes (including RimWorld 1.7)

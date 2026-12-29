@@ -6,7 +6,8 @@ TweakCove is designed to stay clean, restrained, and independently verifiable fo
 1. **No Original Game File Overwrites**: Original `.exe` binaries and core archives are never modified. Closing the game and uninstalling cleanly removes added files without touching save data.
 2. **Offline Single-Player Only**: Competitive online and market-economy games are excluded. Titles with optional co-op automatically detect active multiplayer sessions and lock/restore original values.
 3. **Zero Bloat, Zero Ads, No Forced Login**: The portable Windows manager (~1 MB) exits completely when closed and never installs persistent background services.
-4. **Public Integrity Verification**: Full SHA-256 digests and direct VirusTotal lookup links are published on both [www.tweakcove.com/en/security](https://www.tweakcove.com/en/security) and [CHECKSUMS.md](./CHECKSUMS.md).
+4. **Open-Source Desktop Client (MIT)**: The sanitized Rust desktop client source code is published in [`./client/`](./client/) under the [MIT License](./LICENSE), so anyone can audit how downloads, SHA-256 checks, backups, and uninstalls work.
+5. **Public Integrity Verification**: Full SHA-256 digests and direct VirusTotal lookup links are published on both [www.tweakcove.com/en/security](https://www.tweakcove.com/en/security) and [CHECKSUMS.md](./CHECKSUMS.md).
 
 ## Why Heuristic Antivirus Warnings Occasionally Happen
 Game overlay helpers load alongside a running game process to provide in-game hotkeys and QoL toggles. Some heuristic scanners flag this pattern generically even for completely benign single-player tools. Always verify file digests against `CHECKSUMS.md` and download only from the official domain `https://www.tweakcove.com`.
