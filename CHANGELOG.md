@@ -1,0 +1,10 @@
+# Changelog
+
+## 2026-12-29
+- **RimWorld (`294100`, v1.0)**: Added standalone trainer for the December 2026 **RimWorld 1.7 engine update**. Requires zero Harmony or Steam Workshop dependencies, writes zero custom save data, and bundles 35 verified QoL and power options (enable once under Mods on the main menu).
+- **777 HERO ~The One Who Defies Time~ (`5457010`, v1.0)**: Added lightweight single-file trainer with painless auto-battle, faster pace, luck boosts, and resource actions.
+- **Summit's Wrong (`5672650`, v1.0)**: Added solo expedition relief trainer (stay warm, winch/climb boost, refuel & repair van, self-rescue, repel wildlife) with automatic co-op lock.
+- **50 Trillion Grains Of Sand (`5589520`, v1.0)**: Added single-file excavation trainer (dig boosts, no sand sliding, free shop, free fly + return-to-camp) with automatic co-op lock.
+- **Website Transparency Upgrade**: Launched `/security` and `/en/security`, plus public SHA-256 digests and VirusTotal lookup links on every public trainer detail page.
+
+_Total public single-player titles listed: 25._
