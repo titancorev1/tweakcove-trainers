@@ -8,6 +8,18 @@
 
 本仓库同时公开了脱敏后的 TweakCove Windows 桌面客户端源码，位于 [`./client/`](./client/) 目录，采用 [MIT 开源协议](./LICENSE)。
 
+### 最新版本 `v1.0.2`（VirusTotal `0 / 67` 全绿零报毒）
+
+- **下载地址**：[GitHub Releases (`v1.0.2`)](https://github.com/titancorev1/tweakcove-trainers/releases/tag/v1.0.2) · [官网直下](https://www.tweakcove.com/api/public_dl.php)
+- **`TweakCove-v1.0.2.zip`**（`702,123` 字节 / `685.67 KB`）：
+  - SHA-256：`138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259`
+  - VirusTotal 查验（`0 / 67` 全绿）：[查看检测报告](https://www.virustotal.com/gui/file/138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259)
+- **`TweakCove.exe`**（压缩包内主程序，`1,796,608` 字节 / `1.71 MB`）：
+  - SHA-256：`03ff9465d684f5ba61419747170c3c571a2faa923713c0b22c1707d6b3ef2a1b`
+  - VirusTotal 查验：[查看校验页](https://www.virustotal.com/gui/file/03ff9465d684f5ba61419747170c3c571a2faa923713c0b22c1707d6b3ef2a1b)
+
+![TweakCove-v1.0.2.zip VirusTotal 0/67 全绿检测截图](./assets/vt-v1.0.2.png)
+
 - **技术架构**：原生 Rust（`tao` + `wry` / 系统 WebView2 + `windows-sys`），不捆绑臃肿浏览器内核，生成约 1.7 MB 的绿色单文件（含完整 Windows 文件版本信息）
 - **透明可审计**：任何人都可以审查客户端如何识别 Steam 目录、下载校验修改器 SHA-256、备份与一键还原卸载，确认无后台驻留、无开机项读取、无硬件指纹采集、无广告（仅随正常请求附带纯随机匿名编号用于聚合日活与搜索统计）
 - **自行编译**（需 Windows MSVC 与 Rust 环境）：

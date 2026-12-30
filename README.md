@@ -10,6 +10,18 @@ This public repository serves as both the **MIT-licensed open-source desktop cli
 
 The sanitized Windows desktop manager source code is available right here in [`./client/`](./client/) under the [MIT License](./LICENSE).
 
+### Latest Release — `v1.0.2` (VirusTotal `0 / 67` Clean)
+
+- **Download**: [GitHub Releases (`v1.0.2`)](https://github.com/titancorev1/tweakcove-trainers/releases/tag/v1.0.2) · [Official Website](https://www.tweakcove.com/api/public_dl.php)
+- **`TweakCove-v1.0.2.zip`** (`702,123` bytes / `685.67 KB`):
+  - SHA-256: `138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259`
+  - VirusTotal (`0 / 67`): [Inspect Report](https://www.virustotal.com/gui/file/138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259)
+- **`TweakCove.exe`** (`1,796,608` bytes / `1.71 MB` inside zip):
+  - SHA-256: `03ff9465d684f5ba61419747170c3c571a2faa923713c0b22c1707d6b3ef2a1b`
+  - VirusTotal: [Lookup Digest](https://www.virustotal.com/gui/file/03ff9465d684f5ba61419747170c3c571a2faa923713c0b22c1707d6b3ef2a1b)
+
+![VirusTotal 0/67 Clean Result for TweakCove-v1.0.2.zip](./assets/vt-v1.0.2.png)
+
 - **Stack**: Native Rust (`tao` + `wry` / Windows WebView2 + `windows-sys`) — zero heavy Chromium bundling, ~1.7 MB portable `.exe` with full Windows version metadata
 - **Transparency**: Anyone can audit how TweakCove locates Steam games, downloads trainer packages, verifies SHA-256 checksums, backs up replaced files, and performs clean one-click uninstalls — no background tray, no startup registry reads, no hardware fingerprinting
 - **Build from source** (Windows MSVC + Rust toolchain):

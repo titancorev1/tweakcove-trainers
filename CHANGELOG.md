@@ -5,6 +5,7 @@
 - **Windows File Metadata & Build Hygiene**: Embedded standard PE `VERSIONINFO` metadata (`CompanyName`, `ProductName`, `FileDescription`, `FileVersion`, `LegalCopyright`) and switched release builds to standard optimization settings (`opt-level = 2`, `lto = "thin"`).
 - **Popular 20 Discovery View & Data-Driven Hotkeys**: Added an **Installed / Popular 20** toggle (automatically showing the latest 20 public SFW titles with lazy-loaded covers when no local games match). All hotkey badges and usage guides strictly reflect each trainer's own manifest `hotkey` field.
 - **Anonymous Aggregate Stats**: Sends only a random per-install `client_id` (zero hardware/registry fingerprinting, zero background heartbeat threads) along with existing match/search requests for aggregate daily usage counts.
+- **VirusTotal `0 / 67` Clean Scan**: Verified `TweakCove-v1.0.2.zip` (`138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259`) with zero detections across 67 engines ([Report](https://www.virustotal.com/gui/file/138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259)).
 
 ## 2026-12-29
 - **Open-Source Desktop Client (MIT)**: Published the sanitized Rust desktop client source code (`./client/`) under the [MIT License](./LICENSE) for full transparency and independent security review.

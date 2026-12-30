@@ -9,6 +9,12 @@ TweakCove is designed to stay clean, restrained, and independently verifiable fo
 4. **Open-Source Desktop Client (MIT)**: The sanitized Rust desktop client source code (`v1.0.2`) is published in [`./client/`](./client/) under the [MIT License](./LICENSE), so anyone can audit how downloads, SHA-256 checks, backups, and uninstalls work — and confirm zero hardware fingerprinting, zero background heartbeat threads, and zero hidden API calls.
 5. **Public Integrity Verification**: Full SHA-256 digests and direct VirusTotal lookup links are published on both [www.tweakcove.com/en/security](https://www.tweakcove.com/en/security) and [CHECKSUMS.md](./CHECKSUMS.md).
 
+## Latest Desktop Client Digest (`v1.0.2` — VirusTotal `0 / 67`)
+- `TweakCove-v1.0.2.zip`: `138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259` ([VirusTotal Report](https://www.virustotal.com/gui/file/138742ccdd8604c57271fa03ffb3a913f5d5c960945158dd9ccf058f5c471259))
+- `TweakCove.exe`: `03ff9465d684f5ba61419747170c3c571a2faa923713c0b22c1707d6b3ef2a1b` ([VirusTotal Lookup](https://www.virustotal.com/gui/file/03ff9465d684f5ba61419747170c3c571a2faa923713c0b22c1707d6b3ef2a1b))
+
+![VirusTotal 0/67 Clean Result for TweakCove-v1.0.2.zip](./assets/vt-v1.0.2.png)
+
 ## Why Heuristic Antivirus Warnings Occasionally Happen
 Game overlay helpers load alongside a running game process to provide in-game hotkeys and QoL toggles. Some heuristic scanners flag this pattern generically even for completely benign single-player tools. Always verify file digests against `CHECKSUMS.md` and download only from the official domain `https://www.tweakcove.com`.
 
