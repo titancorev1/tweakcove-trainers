@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30
+- **Desktop Client `v1.0.2` (MIT)**: Streamlined TweakCove into a pure, focused single-player trainer manager — removed the optional security guard, junk cleaner, and background tray worker to minimize antivirus false positives (zero `NtQueryInformationProcess`, `WinVerifyTrust`, or startup-registry API calls; exiting always closes cleanly with zero background process).
+- **Windows File Metadata & Build Hygiene**: Embedded standard PE `VERSIONINFO` metadata (`CompanyName`, `ProductName`, `FileDescription`, `FileVersion`, `LegalCopyright`) and switched release builds to standard optimization settings (`opt-level = 2`, `lto = "thin"`).
+- **Popular 20 Discovery View & Data-Driven Hotkeys**: Added an **Installed / Popular 20** toggle (automatically showing the latest 20 public SFW titles with lazy-loaded covers when no local games match). All hotkey badges and usage guides strictly reflect each trainer's own manifest `hotkey` field.
+- **Anonymous Aggregate Stats**: Sends only a random per-install `client_id` (zero hardware/registry fingerprinting, zero background heartbeat threads) along with existing match/search requests for aggregate daily usage counts.
+
 ## 2026-12-29
 - **Open-Source Desktop Client (MIT)**: Published the sanitized Rust desktop client source code (`./client/`) under the [MIT License](./LICENSE) for full transparency and independent security review.
 - **RimWorld (`294100`, v1.0)**: Added standalone trainer for the December 2026 **RimWorld 1.7 engine update**. Requires zero Harmony or Steam Workshop dependencies, writes zero custom save data, and bundles 35 verified QoL and power options (enable once under Mods on the main menu).

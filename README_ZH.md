@@ -1,6 +1,6 @@
 # TweakCove — 公开单机修改器索引与 SHA-256 校验库
 
-> 仅约 **1 MB** 的轻量绿色 Windows 单机修改器管理工具：自动识别本机 Steam 游戏、一键安装更新、内置中英双语封面面板、免登录零广告、关闭彻底退出、卸载一键还原。
+> 仅约 **1.7 MB** 的轻量绿色 Windows 单机修改器管理工具：自动识别本机 Steam 游戏、一键安装更新、内置中英双语封面面板、免登录零广告、关闭彻底退出、卸载一键还原。
 
 **官方网址：** [中文官网](https://www.tweakcove.com/) · [English Site](https://www.tweakcove.com/en/) · [安全说明](https://www.tweakcove.com/security) · [全部修改器库](https://www.tweakcove.com/trainers)
 
@@ -8,8 +8,8 @@
 
 本仓库同时公开了脱敏后的 TweakCove Windows 桌面客户端源码，位于 [`./client/`](./client/) 目录，采用 [MIT 开源协议](./LICENSE)。
 
-- **技术架构**：原生 Rust（`tao` + `wry` / 系统 WebView2 + `windows-sys`），不捆绑臃肿浏览器内核，生成约 1 MB 的绿色单文件
-- **透明可审计**：任何人都可以审查客户端如何识别 Steam 目录、下载校验修改器 SHA-256、备份与一键还原卸载，确认无隐藏后台、无广告、无数据收集
+- **技术架构**：原生 Rust（`tao` + `wry` / 系统 WebView2 + `windows-sys`），不捆绑臃肿浏览器内核，生成约 1.7 MB 的绿色单文件（含完整 Windows 文件版本信息）
+- **透明可审计**：任何人都可以审查客户端如何识别 Steam 目录、下载校验修改器 SHA-256、备份与一键还原卸载，确认无后台驻留、无开机项读取、无硬件指纹采集、无广告（仅随正常请求附带纯随机匿名编号用于聚合日活与搜索统计）
 - **自行编译**（需 Windows MSVC 与 Rust 环境）：
   ```powershell
   cd client

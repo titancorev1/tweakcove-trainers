@@ -1,12 +1,15 @@
 //! Local configuration & cache storage under %LOCALAPPDATA%\TweakCove.
 
+use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
 use std::fs;
+use std::hash::{BuildHasher, Hasher};
 use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-pub const APP_VERSION: &str = "1.0.1";
+pub const APP_VERSION: &str = "1.0.2";
 pub const DEFAULT_API_BASE: &str = "https://www.tweakcove.com";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -20,9 +23,7 @@ pub struct AppConfig {
     #[serde(default = "default_api_base")]
     pub api_base: String,
     #[serde(default)]
-    pub shield_enabled: bool, // Default OFF (zero-residue lifecycle)
-    #[serde(default)]
-    pub shield_noticed: bool,
+    pub client_id: String, // Random anonymous install ID (zero hardware info)
 }
 
 fn default_theme() -> String {
@@ -37,6 +38,22 @@ fn default_api_base() -> String {
     DEFAULT_API_BASE.to_string()
 }
 
+fn generate_anonymous_client_id() -> String {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let mut h1 = RandomState::new().build_hasher();
+    h1.write_u128(now);
+    h1.write_u32(std::process::id());
+    let a = h1.finish();
+    let mut h2 = RandomState::new().build_hasher();
+    h2.write_u64(a.rotate_left(17));
+    h2.write_u128(now.wrapping_mul(6364136223846793005));
+    let b = h2.finish();
+    format!("{:016x}", a ^ b)
+}
+
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
@@ -44,8 +61,7 @@ impl Default for AppConfig {
             lang: default_lang(),
             steam_path_override: String::new(),
             api_base: default_api_base(),
-            shield_enabled: false,
-            shield_noticed: false,
+            client_id: generate_anonymous_client_id(),
         }
     }
 }
@@ -99,6 +115,8 @@ pub struct MatchedCache {
     pub total_count: usize,
     #[serde(default)]
     pub matched: Vec<TrainerCatalogItem>,
+    #[serde(default)]
+    pub featured: Vec<TrainerCatalogItem>,
 }
 
 pub fn data_dir() -> PathBuf {
@@ -154,13 +172,19 @@ pub fn load_config() -> AppConfig {
                 cfg.api_base = DEFAULT_API_BASE.to_string();
                 dirty = true;
             }
+            if cfg.client_id.trim().len() < 8 {
+                cfg.client_id = generate_anonymous_client_id();
+                dirty = true;
+            }
             if dirty {
                 save_config(&cfg);
             }
             return cfg;
         }
     }
-    AppConfig::default()
+    let cfg = AppConfig::default();
+    save_config(&cfg);
+    cfg
 }
 
 pub fn save_config(cfg: &AppConfig) {

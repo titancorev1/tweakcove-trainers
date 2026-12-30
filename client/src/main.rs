@@ -2,7 +2,6 @@
 
 mod config;
 mod deploy;
-mod security;
 mod sha256;
 mod steam;
 mod ui;

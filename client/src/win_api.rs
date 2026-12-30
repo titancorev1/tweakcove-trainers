@@ -1,11 +1,9 @@
 //! Hardened Win32 FFI helpers for Win10 / Win11 compatibility:
 //!   - Registry & WebView2 detection (+ Yes/No installer prompt)
-//!   - Single-instance mutex & reliable hidden-tray window wakeup
+//!   - Single-instance mutex & window wakeup
 //!   - Monitor work-area logical sizing (safe on 1366x768@125% & 1080p@150%)
 //!   - Modern Explorer Folder Picker (IFileOpenDialog FOS_PICKFOLDERS + SHBrowse fallback)
 //!   - Resilient WinHTTP (TLS 1.2/1.3, automatic-proxy -> no-proxy fallback, progress callback)
-//!   - Live Steam process command-line inspection via NtQueryInformationProcess(60)
-//!   - Authenticode verification & on-demand System Tray icon
 
 use std::ffi::{c_void, OsStr};
 use std::fs::File;
@@ -13,16 +11,12 @@ use std::io::Write;
 use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::Path;
 use std::ptr::{null, null_mut};
-use std::sync::atomic::{AtomicIsize, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
 
 use windows_sys::core::GUID;
 use windows_sys::Win32::Foundation::{
-    CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HMODULE, HWND, INVALID_HANDLE_VALUE,
-    LPARAM, LRESULT, POINT, RECT, WPARAM,
+    CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, INVALID_HANDLE_VALUE, RECT,
 };
 use windows_sys::Win32::Globalization::{GetUserDefaultUILanguage, MultiByteToWideChar, CP_ACP};
-use windows_sys::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject};
 use windows_sys::Win32::Networking::WinHttp::{
     WinHttpCloseHandle, WinHttpConnect, WinHttpCrackUrl, WinHttpOpen, WinHttpOpenRequest,
     WinHttpQueryDataAvailable, WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse,
@@ -32,11 +26,6 @@ use windows_sys::Win32::Networking::WinHttp::{
     WINHTTP_OPTION_SECURE_PROTOCOLS, WINHTTP_QUERY_CONTENT_LENGTH, WINHTTP_QUERY_FLAG_NUMBER,
     WINHTTP_QUERY_STATUS_CODE,
 };
-use windows_sys::Win32::Security::WinTrust::{
-    WinVerifyTrust, WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0,
-    WINTRUST_FILE_INFO, WTD_CHOICE_FILE, WTD_REVOKE_NONE, WTD_STATEACTION_CLOSE,
-    WTD_STATEACTION_VERIFY, WTD_UI_NONE,
-};
 use windows_sys::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_INPROC_SERVER,
     COINIT_APARTMENTTHREADED,
@@ -44,48 +33,26 @@ use windows_sys::Win32::System::Com::{
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
-use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows_sys::Win32::System::Registry::{
-    RegCloseKey, RegEnumValueW, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER,
-    HKEY_LOCAL_MACHINE, KEY_QUERY_VALUE, REG_EXPAND_SZ, REG_SZ,
+    RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE,
+    KEY_QUERY_VALUE, REG_EXPAND_SZ, REG_SZ,
 };
-use windows_sys::Win32::System::Threading::{
-    CreateMutexW, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
-};
+use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::HiDpi::GetDpiForSystem;
 use windows_sys::Win32::UI::Shell::{
-    SHBrowseForFolderW, SHGetPathFromIDListW, ShellExecuteW, Shell_NotifyIconW,
-    BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS, BROWSEINFOW, NIF_ICON, NIF_INFO, NIF_MESSAGE,
-    NIF_TIP, NIIF_INFO, NIIF_WARNING, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFYICONDATAW,
+    SHBrowseForFolderW, SHGetPathFromIDListW, ShellExecuteW, BIF_NEWDIALOGSTYLE,
+    BIF_RETURNONLYFSDIRS, BROWSEINFOW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreateIconIndirect, CreatePopupMenu, CreateWindowExW, DefWindowProcW,
-    DestroyIcon, DestroyMenu, DispatchMessageW, FindWindowW, GetCursorPos, GetMessageW,
-    MessageBoxW, PostMessageW, PostQuitMessage, RegisterClassExW, SetForegroundWindow, ShowWindow,
-    SystemParametersInfoW, TrackPopupMenu, TranslateMessage, HICON, ICONINFO, IDYES, MB_ICONERROR,
-    MB_ICONINFORMATION, MB_OK, MB_YESNO, MF_SEPARATOR, MF_STRING, MSG, SPI_GETWORKAREA, SW_HIDE,
-    SW_RESTORE, SW_SHOW, SW_SHOWNORMAL, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_RIGHTBUTTON, WM_APP,
-    WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_RBUTTONUP, WNDCLASSEXW,
-    WS_OVERLAPPEDWINDOW,
+    FindWindowW, MessageBoxW, SetForegroundWindow, ShowWindow, SystemParametersInfoW, IDYES,
+    MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_YESNO, SPI_GETWORKAREA, SW_RESTORE, SW_SHOW,
+    SW_SHOWNORMAL,
 };
 
 pub const HKCU: HKEY = HKEY_CURRENT_USER;
 pub const HKLM: HKEY = HKEY_LOCAL_MACHINE;
 pub const MAIN_WINDOW_TITLE: &str = "TweakCove";
 pub const SINGLE_INSTANCE_MUTEX: &str = "Local\\TweakCove_SingleInstance_v1";
-
-const WM_TRAY_CALLBACK: u32 = WM_APP + 21;
-const WM_TRAY_QUIT: u32 = WM_APP + 22;
-
-static G_TRAY_HWND: AtomicIsize = AtomicIsize::new(0);
-static G_TRAY_CALLBACK: OnceLock<Mutex<Option<Arc<dyn Fn(TrayCmd) + Send + Sync>>>> =
-    OnceLock::new();
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TrayCmd {
-    ShowWindow,
-    QuitApp,
-}
 
 pub fn to_wide(s: &str) -> Vec<u16> {
     OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
@@ -197,51 +164,6 @@ pub fn reg_read_string(root: HKEY, subkey: &str, value_name: &str) -> Option<Str
     }
 }
 
-pub fn reg_enum_string_values(root: HKEY, subkey: &str) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    unsafe {
-        let mut hkey: HKEY = null_mut();
-        let sub_w = to_wide(subkey);
-        if RegOpenKeyExW(root, sub_w.as_ptr(), 0, KEY_QUERY_VALUE, &mut hkey) != 0 {
-            return out;
-        }
-        let mut idx = 0u32;
-        loop {
-            let mut name_buf = vec![0u16; 260];
-            let mut name_len = name_buf.len() as u32;
-            let mut reg_type = 0u32;
-            let mut data_buf = vec![0u8; 2048];
-            let mut data_len = data_buf.len() as u32;
-            let rc = RegEnumValueW(
-                hkey,
-                idx,
-                name_buf.as_mut_ptr(),
-                &mut name_len,
-                null_mut(),
-                &mut reg_type,
-                data_buf.as_mut_ptr(),
-                &mut data_len,
-            );
-            if rc != 0 {
-                break;
-            }
-            if reg_type == REG_SZ || reg_type == REG_EXPAND_SZ {
-                let name = String::from_utf16_lossy(&name_buf[..name_len as usize]);
-                let wlen = (data_len as usize) / 2;
-                let mut wslice = Vec::with_capacity(wlen);
-                for i in 0..wlen {
-                    wslice.push(u16::from_le_bytes([data_buf[i * 2], data_buf[i * 2 + 1]]));
-                }
-                let val = from_wide_slice(&wslice);
-                out.push((name, val));
-            }
-            idx += 1;
-        }
-        RegCloseKey(hkey);
-    }
-    out
-}
-
 pub fn is_webview2_installed() -> bool {
     const GUID_STR: &str = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
     for (root, key) in [
@@ -310,24 +232,6 @@ pub fn bring_existing_window_to_front() {
             ShowWindow(hwnd, SW_SHOW);
             ShowWindow(hwnd, SW_RESTORE);
             SetForegroundWindow(hwnd);
-        }
-    }
-}
-
-pub fn hide_window_by_hwnd(hwnd: isize) {
-    if hwnd != 0 {
-        unsafe {
-            ShowWindow(hwnd as HWND, SW_HIDE);
-        }
-    }
-}
-
-pub fn show_window_by_hwnd(hwnd: isize) {
-    if hwnd != 0 {
-        unsafe {
-            ShowWindow(hwnd as HWND, SW_SHOW);
-            ShowWindow(hwnd as HWND, SW_RESTORE);
-            SetForegroundWindow(hwnd as HWND);
         }
     }
 }
@@ -483,7 +387,7 @@ pub fn pick_folder_dialog(hwnd: HWND, title: &str) -> Option<String> {
 }
 
 // =========================================================================
-// Process Checks & Live Steam Command-Line Reader (NtQueryInformationProcess)
+// Process Check (verify game is closed before installing/uninstalling)
 // =========================================================================
 
 pub fn is_process_running(process_name: &str) -> bool {
@@ -517,123 +421,6 @@ pub fn is_process_running(process_name: &str) -> bool {
         }
         CloseHandle(snap);
         found
-    }
-}
-
-#[repr(C)]
-struct UnicodeString {
-    length: u16,
-    maximum_length: u16,
-    buffer: *const u16,
-}
-
-type FnNtQueryInformationProcess = unsafe extern "system" fn(
-    HANDLE,
-    u32,
-    *mut c_void,
-    u32,
-    *mut u32,
-) -> i32;
-
-fn query_process_command_line(hproc: HANDLE) -> Option<String> {
-    const PROCESS_COMMAND_LINE_INFORMATION: u32 = 60;
-    let ntdll = to_wide("ntdll.dll");
-    unsafe {
-        let hmod: HMODULE = GetModuleHandleW(ntdll.as_ptr());
-        if hmod.is_null() {
-            return None;
-        }
-        let proc_ptr = GetProcAddress(hmod, b"NtQueryInformationProcess\0".as_ptr())?;
-        let nt_query: FnNtQueryInformationProcess = std::mem::transmute(proc_ptr);
-
-        let mut needed: u32 = 0;
-        let _ = nt_query(hproc, PROCESS_COMMAND_LINE_INFORMATION, null_mut(), 0, &mut needed);
-        if needed < std::mem::size_of::<UnicodeString>() as u32 || needed > 65536 {
-            return None;
-        }
-        let mut buf = vec![0u8; needed as usize];
-        let status = nt_query(
-            hproc,
-            PROCESS_COMMAND_LINE_INFORMATION,
-            buf.as_mut_ptr() as *mut c_void,
-            needed,
-            &mut needed,
-        );
-        if status < 0 {
-            return None;
-        }
-        let us = &*(buf.as_ptr() as *const UnicodeString);
-        if us.length == 0 || us.buffer.is_null() {
-            return None;
-        }
-        let buf_start = buf.as_ptr() as usize;
-        let buf_end = buf_start + buf.len();
-        let str_start = us.buffer as usize;
-        let str_bytes = us.length as usize;
-        if str_start < buf_start || str_start.saturating_add(str_bytes) > buf_end {
-            return None;
-        }
-        let slice = std::slice::from_raw_parts(us.buffer, str_bytes / 2);
-        Some(String::from_utf16_lossy(slice))
-    }
-}
-
-/// Inspect running `steam.exe` and `steamwebhelper.exe` command lines without spawning any child process.
-pub fn list_steam_process_cmdlines() -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    unsafe {
-        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-        if snap == INVALID_HANDLE_VALUE || snap.is_null() {
-            return out;
-        }
-        let mut pe: PROCESSENTRY32W = std::mem::zeroed();
-        pe.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
-        if Process32FirstW(snap, &mut pe) != 0 {
-            loop {
-                let exe_name = from_wide_slice(&pe.szExeFile);
-                if exe_name.eq_ignore_ascii_case("steam.exe")
-                    || exe_name.eq_ignore_ascii_case("steamwebhelper.exe")
-                {
-                    let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pe.th32ProcessID);
-                    if !h.is_null() {
-                        if let Some(cmd) = query_process_command_line(h) {
-                            out.push((exe_name, cmd));
-                        }
-                        CloseHandle(h);
-                    }
-                }
-                if Process32NextW(snap, &mut pe) == 0 {
-                    break;
-                }
-            }
-        }
-        CloseHandle(snap);
-    }
-    out
-}
-
-pub fn is_authenticode_trusted(path: &Path) -> bool {
-    let path_w = to_wide(&path.to_string_lossy());
-    unsafe {
-        let mut file_info: WINTRUST_FILE_INFO = std::mem::zeroed();
-        file_info.cbStruct = std::mem::size_of::<WINTRUST_FILE_INFO>() as u32;
-        file_info.pcwszFilePath = path_w.as_ptr();
-
-        let mut data: WINTRUST_DATA = std::mem::zeroed();
-        data.cbStruct = std::mem::size_of::<WINTRUST_DATA>() as u32;
-        data.dwUIChoice = WTD_UI_NONE;
-        data.fdwRevocationChecks = WTD_REVOKE_NONE;
-        data.dwUnionChoice = WTD_CHOICE_FILE;
-        data.Anonymous = WINTRUST_DATA_0 { pFile: &mut file_info };
-        data.dwStateAction = WTD_STATEACTION_VERIFY;
-
-        let mut guid = WINTRUST_ACTION_GENERIC_VERIFY_V2;
-        let rc = WinVerifyTrust(null_mut(), &mut guid, &mut data as *mut _ as *mut _);
-
-        data.dwStateAction = WTD_STATEACTION_CLOSE;
-        WinVerifyTrust(null_mut(), &mut guid, &mut data as *mut _ as *mut _);
-
-        rc == 0
     }
 }
 
@@ -985,7 +772,7 @@ pub fn http_download_to_file_with_progress<F: FnMut(u8)>(
 }
 
 // =========================================================================
-// App Icon & On-Demand System Tray
+// App Icon
 // =========================================================================
 
 pub fn app_icon_rgba_32() -> Vec<u8> {
@@ -1039,180 +826,4 @@ pub fn app_icon_rgba_32() -> Vec<u8> {
         }
     }
     out
-}
-
-unsafe fn create_tray_hicon() -> HICON {
-    let rgba = app_icon_rgba_32();
-    let mut bgra = vec![0u8; 32 * 32 * 4];
-    for i in 0..(32 * 32) {
-        bgra[i * 4] = rgba[i * 4 + 2];
-        bgra[i * 4 + 1] = rgba[i * 4 + 1];
-        bgra[i * 4 + 2] = rgba[i * 4];
-        bgra[i * 4 + 3] = rgba[i * 4 + 3];
-    }
-    let hbm_color = CreateBitmap(32, 32, 1, 32, bgra.as_ptr() as *const _);
-    let mask = vec![0u8; 32 * 4];
-    let hbm_mask = CreateBitmap(32, 32, 1, 1, mask.as_ptr() as *const _);
-    let mut ii: ICONINFO = std::mem::zeroed();
-    ii.fIcon = 1;
-    ii.hbmMask = hbm_mask;
-    ii.hbmColor = hbm_color;
-    let icon = CreateIconIndirect(&ii);
-    DeleteObject(hbm_color);
-    DeleteObject(hbm_mask);
-    icon
-}
-
-unsafe extern "system" fn tray_wnd_proc(
-    hwnd: HWND,
-    msg: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-) -> LRESULT {
-    match msg {
-        WM_TRAY_CALLBACK => {
-            let ev = (lparam & 0xFFFF) as u32;
-            if ev == WM_LBUTTONDBLCLK || ev == WM_LBUTTONUP {
-                emit_tray_cmd(TrayCmd::ShowWindow);
-            } else if ev == WM_RBUTTONUP {
-                let menu = CreatePopupMenu();
-                if !menu.is_null() {
-                    let l_open = to_wide("打开 TweakCove");
-                    let l_quit = to_wide("退出守护并关闭");
-                    AppendMenuW(menu, MF_STRING, 1001, l_open.as_ptr());
-                    AppendMenuW(menu, MF_SEPARATOR, 0, null());
-                    AppendMenuW(menu, MF_STRING, 1002, l_quit.as_ptr());
-                    let mut pt: POINT = std::mem::zeroed();
-                    GetCursorPos(&mut pt);
-                    SetForegroundWindow(hwnd);
-                    TrackPopupMenu(
-                        menu,
-                        TPM_BOTTOMALIGN | TPM_LEFTALIGN | TPM_RIGHTBUTTON,
-                        pt.x,
-                        pt.y,
-                        0,
-                        hwnd,
-                        null(),
-                    );
-                    DestroyMenu(menu);
-                }
-            }
-            0
-        }
-        WM_COMMAND => {
-            match (wparam & 0xFFFF) as i32 {
-                1001 => emit_tray_cmd(TrayCmd::ShowWindow),
-                1002 => emit_tray_cmd(TrayCmd::QuitApp),
-                _ => {}
-            }
-            0
-        }
-        WM_TRAY_QUIT | WM_CLOSE | WM_DESTROY => {
-            PostQuitMessage(0);
-            0
-        }
-        _ => DefWindowProcW(hwnd, msg, wparam, lparam),
-    }
-}
-
-fn emit_tray_cmd(cmd: TrayCmd) {
-    if let Some(lock) = G_TRAY_CALLBACK.get() {
-        if let Ok(guard) = lock.lock() {
-            if let Some(cb) = guard.as_ref() {
-                cb(cmd);
-            }
-        }
-    }
-}
-
-pub fn notify_tray_balloon(title: &str, body: &str, warn: bool) {
-    let raw_hwnd = G_TRAY_HWND.load(Ordering::Relaxed);
-    if raw_hwnd == 0 {
-        return;
-    }
-    unsafe {
-        let mut nid: NOTIFYICONDATAW = std::mem::zeroed();
-        nid.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
-        nid.hWnd = raw_hwnd as HWND;
-        nid.uID = 1;
-        nid.uFlags = NIF_INFO;
-        nid.dwInfoFlags = if warn { NIIF_WARNING } else { NIIF_INFO };
-        let wt = to_wide(title);
-        let tl = wt.len().min(nid.szInfoTitle.len() - 1);
-        nid.szInfoTitle[..tl].copy_from_slice(&wt[..tl]);
-        let wb = to_wide(body);
-        let bl = wb.len().min(nid.szInfo.len() - 1);
-        nid.szInfo[..bl].copy_from_slice(&wb[..bl]);
-        Shell_NotifyIconW(NIM_MODIFY, &nid);
-    }
-}
-
-pub fn start_tray_icon(cb: Arc<dyn Fn(TrayCmd) + Send + Sync>) {
-    if G_TRAY_HWND.load(Ordering::Relaxed) != 0 {
-        return;
-    }
-    if let Ok(mut g) = G_TRAY_CALLBACK.get_or_init(|| Mutex::new(None)).lock() {
-        *g = Some(cb);
-    }
-    std::thread::spawn(|| unsafe {
-        let class_name = to_wide("TweakCoveTrayWndClass");
-        let wc = WNDCLASSEXW {
-            cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
-            lpfnWndProc: Some(tray_wnd_proc),
-            lpszClassName: class_name.as_ptr(),
-            ..std::mem::zeroed()
-        };
-        RegisterClassExW(&wc);
-
-        let hwnd = CreateWindowExW(
-            0,
-            class_name.as_ptr(),
-            to_wide("TweakCoveTray").as_ptr(),
-            WS_OVERLAPPEDWINDOW,
-            0,
-            0,
-            0,
-            0,
-            null_mut(),
-            null_mut(),
-            null_mut(),
-            null(),
-        );
-        if hwnd.is_null() {
-            return;
-        }
-        G_TRAY_HWND.store(hwnd as isize, Ordering::Relaxed);
-
-        let icon = create_tray_hicon();
-        let mut nid: NOTIFYICONDATAW = std::mem::zeroed();
-        nid.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
-        nid.hWnd = hwnd;
-        nid.uID = 1;
-        nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-        nid.uCallbackMessage = WM_TRAY_CALLBACK;
-        nid.hIcon = icon;
-        let tip = to_wide("TweakCove · Steam 安全守护运行中");
-        let tlen = tip.len().min(nid.szTip.len() - 1);
-        nid.szTip[..tlen].copy_from_slice(&tip[..tlen]);
-        Shell_NotifyIconW(NIM_ADD, &nid);
-
-        let mut msg: MSG = std::mem::zeroed();
-        while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
-            TranslateMessage(&msg);
-            DispatchMessageW(&msg);
-        }
-
-        Shell_NotifyIconW(NIM_DELETE, &nid);
-        DestroyIcon(icon);
-        G_TRAY_HWND.store(0, Ordering::Relaxed);
-    });
-}
-
-pub fn stop_tray_icon() {
-    let raw_hwnd = G_TRAY_HWND.load(Ordering::Relaxed);
-    if raw_hwnd != 0 {
-        unsafe {
-            PostMessageW(raw_hwnd as HWND, WM_TRAY_QUIT, 0, 0);
-        }
-    }
 }

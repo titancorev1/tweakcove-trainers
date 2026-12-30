@@ -23,7 +23,37 @@ fn main() {
 
     let ico_bytes = build_multi_res_ico();
     if fs::write(&ico_path, ico_bytes).is_ok() {
-        let rc_text = "1 ICON \"app.ico\"\r\n";
+        let rc_text = concat!(
+            "1 ICON \"app.ico\"\r\n",
+            "1 VERSIONINFO\r\n",
+            "FILEVERSION 1,0,2,0\r\n",
+            "PRODUCTVERSION 1,0,2,0\r\n",
+            "FILEFLAGSMASK 0x3fL\r\n",
+            "FILEFLAGS 0x0L\r\n",
+            "FILEOS 0x40004L\r\n",
+            "FILETYPE 0x1L\r\n",
+            "FILESUBTYPE 0x0L\r\n",
+            "BEGIN\r\n",
+            "    BLOCK \"StringFileInfo\"\r\n",
+            "    BEGIN\r\n",
+            "        BLOCK \"040904b0\"\r\n",
+            "        BEGIN\r\n",
+            "            VALUE \"CompanyName\", \"TweakCove\"\r\n",
+            "            VALUE \"FileDescription\", \"TweakCove Steam Single-Player Trainer Manager\"\r\n",
+            "            VALUE \"FileVersion\", \"1.0.2.0\"\r\n",
+            "            VALUE \"InternalName\", \"TweakCove\"\r\n",
+            "            VALUE \"LegalCopyright\", \"Copyright (C) 2026 TweakCove\"\r\n",
+            "            VALUE \"OriginalFilename\", \"TweakCove.exe\"\r\n",
+            "            VALUE \"ProductName\", \"TweakCove\"\r\n",
+            "            VALUE \"ProductVersion\", \"1.0.2.0\"\r\n",
+            "        END\r\n",
+            "    END\r\n",
+            "    BLOCK \"VarFileInfo\"\r\n",
+            "    BEGIN\r\n",
+            "        VALUE \"Translation\", 0x409, 1200\r\n",
+            "    END\r\n",
+            "END\r\n",
+        );
         if fs::write(&rc_path, rc_text).is_ok() {
             if let Some(rc_exe) = find_windows_rc_exe() {
                 let status = Command::new(&rc_exe)

@@ -2,15 +2,13 @@
 //! - Privacy-safe backend match (`POST /api/match.php`) & on-demand search (`GET /api/search.php`)
 //! - Sorts installed Steam games by `LastUpdated` DESC (newest-installed game always first!)
 //! - Full version-comparison update chain + archived `readme.txt` viewer ("查看使用方法")
-//! - Zero-residue close lifecycle (Guard OFF -> hard exit; Guard ON -> minimize to tray)
+//! - Zero-residue close lifecycle (closing always exits completely)
 
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tao::dpi::LogicalSize;
@@ -25,10 +23,6 @@ use crate::config::{
     webview_data_dir, AppConfig, MatchedCache, TrainerCatalogItem, APP_VERSION,
 };
 use crate::deploy::{deploy_to_steam_game, manual_install_to_folder, uninstall_from_steam_game};
-use crate::security::{
-    clean_steam_junk_selected, run_security_audit, scan_steam_junk, JunkCategory,
-    SecurityAuditReport,
-};
 use crate::sha256::sha256_file;
 use crate::steam::{
     find_local_steam_vertical_cover, get_steam_install_path, normalize_display_version,
@@ -36,9 +30,8 @@ use crate::steam::{
 };
 use crate::win_api::{
     app_icon_rgba_32, detect_system_lang_is_zh, get_primary_work_area_logical,
-    hide_window_by_hwnd, http_download_to_file_with_progress, http_request, launch_exe_with_arg,
-    notify_tray_balloon, open_target, pick_folder_dialog, show_error_dialog, show_window_by_hwnd,
-    start_tray_icon, stop_tray_icon, TrayCmd, MAIN_WINDOW_TITLE,
+    http_download_to_file_with_progress, http_request, launch_exe_with_arg, open_target,
+    pick_folder_dialog, show_error_dialog, MAIN_WINDOW_TITLE,
 };
 
 const APP_HTML: &str = include_str!("ui/app.html");
@@ -47,7 +40,6 @@ const APP_HTML: &str = include_str!("ui/app.html");
 enum UiEvent {
     FromJs(String),
     PushJs(String, String),
-    ShowFromTray,
     QuitCompletely,
 }
 
@@ -72,13 +64,13 @@ struct AppState {
     config: AppConfig,
     /// Only locally-installed matched trainers (privacy-safe; sorted by newest install/deploy/play)
     matched: Vec<TrainerCatalogItem>,
+    /// Latest/popular 20 public SFW trainers (fallback discovery view; never includes NSFW)
+    featured: Vec<TrainerCatalogItem>,
     /// Current on-demand search results (populated only while searching)
     search_results: Vec<TrainerCatalogItem>,
     total_catalog_count: usize,
     steam_path_detected: String,
     steam_games: HashMap<String, SteamInstalledGame>,
-    audit: Option<SecurityAuditReport>,
-    junk: Vec<JunkCategory>,
     sync_note: String,
     syncing: bool,
     pending_update: Option<UpdateInfo>,
@@ -91,10 +83,9 @@ struct UiSnapshot {
     config: AppConfig,
     steam_path_detected: String,
     matched: Vec<TrainerCatalogItem>,
+    featured: Vec<TrainerCatalogItem>,
     total_catalog_count: usize,
     steam_games: HashMap<String, SteamInstalledGame>,
-    audit: Option<SecurityAuditReport>,
-    junk: Vec<JunkCategory>,
     sync_note: String,
     syncing: bool,
 }
@@ -120,8 +111,6 @@ struct JsMsg {
     game_name: String,
     #[serde(default)]
     note: String,
-    #[serde(default)]
-    ids: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -132,6 +121,8 @@ struct MatchApiResp {
     total_count: usize,
     #[serde(default)]
     matched: Vec<TrainerCatalogItem>,
+    #[serde(default)]
+    featured: Vec<TrainerCatalogItem>,
 }
 
 #[derive(Deserialize)]
@@ -199,10 +190,9 @@ fn build_snapshot(st: &Arc<Mutex<AppState>>) -> UiSnapshot {
         config: g.config.clone(),
         steam_path_detected: g.steam_path_detected.clone(),
         matched: g.matched.clone(),
+        featured: g.featured.clone(),
         total_catalog_count: g.total_catalog_count,
         steam_games: g.steam_games.clone(),
-        audit: g.audit.clone(),
-        junk: g.junk.clone(),
         sync_note: g.sync_note.clone(),
         syncing: g.syncing,
     }
@@ -390,9 +380,17 @@ fn sort_by_newest_installed(
 fn fetch_remote_match(
     api_base: &str,
     installed_appids: &[String],
-) -> Result<(usize, Vec<TrainerCatalogItem>), String> {
+    client_id: &str,
+    lang: &str,
+) -> Result<(usize, Vec<TrainerCatalogItem>, Vec<TrainerCatalogItem>), String> {
     let url = format!("{}/api/match.php", api_base.trim_end_matches('/'));
-    let payload = serde_json::json!({ "appids": installed_appids }).to_string();
+    let payload = serde_json::json!({
+        "appids": installed_appids,
+        "cid": client_id,
+        "ver": APP_VERSION,
+        "lang": lang,
+    })
+    .to_string();
     let (status, body) = http_request("POST", &url, Some(payload.as_bytes()), 10_000)?;
     if status != 200 {
         return Err(format!("HTTP {}", status));
@@ -401,7 +399,7 @@ fn fetch_remote_match(
     if !resp.ok {
         return Err("匹配接口返回失败".to_string());
     }
-    Ok((resp.total_count, resp.matched))
+    Ok((resp.total_count, resp.matched, resp.featured))
 }
 
 fn url_encode_query(s: &str) -> String {
@@ -420,11 +418,19 @@ fn url_encode_query(s: &str) -> String {
     out
 }
 
-fn fetch_remote_search(api_base: &str, query: &str) -> Result<(usize, Vec<TrainerCatalogItem>), String> {
+fn fetch_remote_search(
+    api_base: &str,
+    query: &str,
+    client_id: &str,
+    lang: &str,
+) -> Result<(usize, Vec<TrainerCatalogItem>), String> {
     let url = format!(
-        "{}/api/search.php?q={}",
+        "{}/api/search.php?q={}&cid={}&ver={}&lang={}",
         api_base.trim_end_matches('/'),
-        url_encode_query(query)
+        url_encode_query(query),
+        url_encode_query(client_id),
+        url_encode_query(APP_VERSION),
+        url_encode_query(lang),
     );
     let (status, body) = http_request("GET", &url, None, 8_000)?;
     if status != 200 {
@@ -473,28 +479,15 @@ fn fetch_update_info(api_base: &str) -> Result<UpdateInfo, String> {
 }
 
 fn refresh_steam_and_match_async(st: Arc<Mutex<AppState>>, proxy: EventLoopProxy<UiEvent>) {
-    // Run Steam junk scan independently so thousands of htmlcache files NEVER delay trainer matching
-    {
-        let st_junk = Arc::clone(&st);
-        let p_junk = proxy.clone();
-        std::thread::spawn(move || {
-            let steam_ovr = st_junk.lock().unwrap().config.steam_path_override.clone();
-            let junk = scan_steam_junk(&steam_ovr);
-            {
-                let mut g = st_junk.lock().unwrap();
-                g.junk = junk;
-            }
-            push_snapshot(&p_junk, &st_junk);
-        });
-    }
-
     std::thread::spawn(move || {
-        let (steam_ovr, api_base) = {
+        let (steam_ovr, api_base, client_id, eff_lang) = {
             let mut g = st.lock().unwrap();
             g.syncing = true;
             (
                 g.config.steam_path_override.clone(),
                 g.config.api_base.clone(),
+                g.config.client_id.clone(),
+                resolve_effective_lang(&g.config.lang),
             )
         };
 
@@ -505,15 +498,15 @@ fn refresh_steam_and_match_async(st: Arc<Mutex<AppState>>, proxy: EventLoopProxy
         let games = scan_installed_steam_games(&steam_ovr);
         let installed_ids: Vec<String> = games.keys().cloned().collect();
 
-        // Preload local sidecar or cached matched items for instant first paint
+        // Preload local sidecar or cached matched/featured items for instant first paint
         let sidecar = load_sidecar_pool(&api_base);
-        let (mut initial_matched, initial_total, note) = if !sidecar.is_empty() {
+        let (mut initial_matched, initial_featured, initial_total, note) = if !sidecar.is_empty() {
             let total = sidecar.len();
             let hits: Vec<TrainerCatalogItem> = sidecar
                 .into_iter()
                 .filter(|x| games.contains_key(&x.appid))
                 .collect();
-            (hits, total, "本地清单就绪".to_string())
+            (hits, Vec::new(), total, "本地清单就绪".to_string())
         } else {
             let cached = load_matched_cache();
             let hits: Vec<TrainerCatalogItem> = cached
@@ -521,7 +514,7 @@ fn refresh_steam_and_match_async(st: Arc<Mutex<AppState>>, proxy: EventLoopProxy
                 .into_iter()
                 .filter(|x| games.contains_key(&x.appid))
                 .collect();
-            (hits, cached.total_count, String::new())
+            (hits, cached.featured, cached.total_count, String::new())
         };
         sort_by_newest_installed(&mut initial_matched, &games);
 
@@ -529,6 +522,9 @@ fn refresh_steam_and_match_async(st: Arc<Mutex<AppState>>, proxy: EventLoopProxy
             let mut g = st.lock().unwrap();
             g.steam_path_detected = detected_root;
             g.steam_games = games.clone();
+            if !initial_featured.is_empty() && g.featured.is_empty() {
+                g.featured = initial_featured;
+            }
             if !initial_matched.is_empty() {
                 g.matched = initial_matched;
                 g.total_catalog_count = initial_total;
@@ -543,16 +539,18 @@ fn refresh_steam_and_match_async(st: Arc<Mutex<AppState>>, proxy: EventLoopProxy
         push_snapshot(&proxy, &st);
 
         // 2. Query remote POST /api/match.php (IMPORTANT: release Mutex guard BEFORE push_snapshot!)
-        match fetch_remote_match(&api_base, &installed_ids) {
-            Ok((total_count, mut matched)) => {
+        match fetch_remote_match(&api_base, &installed_ids, &client_id, eff_lang) {
+            Ok((total_count, mut matched, featured)) => {
                 sort_by_newest_installed(&mut matched, &games);
                 save_matched_cache(&MatchedCache {
                     total_count,
                     matched: matched.clone(),
+                    featured: featured.clone(),
                 });
                 {
                     let mut g = st.lock().unwrap();
                     g.matched = matched;
+                    g.featured = featured;
                     g.total_catalog_count = total_count;
                     g.sync_note = "已同步云端".to_string();
                     g.syncing = false;
@@ -592,51 +590,10 @@ fn find_item_by_appid(st: &Arc<Mutex<AppState>>, appid: &str) -> Option<TrainerC
     let g = st.lock().unwrap();
     g.matched
         .iter()
+        .chain(g.featured.iter())
         .chain(g.search_results.iter())
         .find(|x| x.appid == appid)
         .cloned()
-}
-
-fn spawn_guard_worker(st: Arc<Mutex<AppState>>, guard_running: Arc<AtomicBool>) {
-    if guard_running.swap(true, Ordering::SeqCst) {
-        return;
-    }
-    std::thread::spawn(move || {
-        let mut last_warned = false;
-        while guard_running.load(Ordering::Relaxed) {
-            let (steam_ovr, known, is_en) = {
-                let g = st.lock().unwrap();
-                (
-                    g.config.steam_path_override.clone(),
-                    g.matched.clone(),
-                    resolve_effective_lang(&g.config.lang) == "en",
-                )
-            };
-            let report = run_security_audit(&steam_ovr, &known, is_en);
-            if !report.all_ok && !last_warned {
-                last_warned = true;
-                let msg = report
-                    .findings
-                    .first()
-                    .cloned()
-                    .unwrap_or_else(|| report.summary.clone());
-                let title = if is_en {
-                    "TweakCove Guard Alert"
-                } else {
-                    "TweakCove 安全提醒"
-                };
-                notify_tray_balloon(title, &msg, true);
-            } else if report.all_ok {
-                last_warned = false;
-            }
-            for _ in 0..60 {
-                if !guard_running.load(Ordering::Relaxed) {
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(500));
-            }
-        }
-    });
 }
 
 fn synthesize_readme(item: Option<&TrainerCatalogItem>, title: &str, hotkey: &str, is_en: bool) -> String {
@@ -794,7 +751,6 @@ pub fn run_ui() {
         config: cfg.clone(),
         ..Default::default()
     }));
-    let guard_running = Arc::new(AtomicBool::new(false));
 
     let event_loop = EventLoopBuilder::<UiEvent>::with_user_event().build();
     let icon = Icon::from_rgba(app_icon_rgba_32(), 32, 32).ok();
@@ -820,27 +776,6 @@ pub fn run_ui() {
     };
 
     let hwnd_raw = window.hwnd();
-    let proxy_tray = event_loop.create_proxy();
-    let start_tray_and_guard = {
-        let st = Arc::clone(&state);
-        let gr = Arc::clone(&guard_running);
-        move || {
-            let p = proxy_tray.clone();
-            start_tray_icon(Arc::new(move |cmd| match cmd {
-                TrayCmd::ShowWindow => {
-                    let _ = p.send_event(UiEvent::ShowFromTray);
-                }
-                TrayCmd::QuitApp => {
-                    let _ = p.send_event(UiEvent::QuitCompletely);
-                }
-            }));
-            spawn_guard_worker(Arc::clone(&st), Arc::clone(&gr));
-        }
-    };
-
-    if cfg.shield_enabled {
-        start_tray_and_guard();
-    }
 
     let proxy_ipc = event_loop.create_proxy();
     let proxy_load = event_loop.create_proxy();
@@ -896,8 +831,6 @@ pub fn run_ui() {
         });
 
     let Ok(webview) = builder.build(&window) else {
-        stop_tray_icon();
-        guard_running.store(false, Ordering::SeqCst);
         show_error_dialog("初始化失败", "WebView2 渲染引擎初始化失败。");
         return;
     };
@@ -911,21 +844,9 @@ pub fn run_ui() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                let shield_on = state.lock().unwrap().config.shield_enabled;
-                if shield_on {
-                    hide_window_by_hwnd(hwnd_raw);
-                } else {
-                    guard_running.store(false, Ordering::SeqCst);
-                    stop_tray_icon();
-                    *control_flow = ControlFlow::Exit;
-                }
-            }
-            Event::UserEvent(UiEvent::ShowFromTray) => {
-                show_window_by_hwnd(hwnd_raw);
+                *control_flow = ControlFlow::Exit;
             }
             Event::UserEvent(UiEvent::QuitCompletely) => {
-                guard_running.store(false, Ordering::SeqCst);
-                stop_tray_icon();
                 *control_flow = ControlFlow::Exit;
             }
             Event::UserEvent(UiEvent::PushJs(fn_name, payload)) => {
@@ -947,14 +868,7 @@ pub fn run_ui() {
                         window.set_minimized(true);
                     }
                     "close" => {
-                        let shield_on = state.lock().unwrap().config.shield_enabled;
-                        if shield_on {
-                            hide_window_by_hwnd(hwnd_raw);
-                        } else {
-                            guard_running.store(false, Ordering::SeqCst);
-                            stop_tray_icon();
-                            *control_flow = ControlFlow::Exit;
-                        }
+                        *control_flow = ControlFlow::Exit;
                     }
                     "set_theme" => {
                         let t = if msg.theme == "light" { "light" } else { "dark" };
@@ -1001,8 +915,15 @@ pub fn run_ui() {
                         let st = Arc::clone(&state);
                         let p = proxy_main.clone();
                         std::thread::spawn(move || {
-                            let api_base = st.lock().unwrap().config.api_base.clone();
-                            let items = match fetch_remote_search(&api_base, &q) {
+                            let (api_base, client_id, eff_lang) = {
+                                let g = st.lock().unwrap();
+                                (
+                                    g.config.api_base.clone(),
+                                    g.config.client_id.clone(),
+                                    resolve_effective_lang(&g.config.lang),
+                                )
+                            };
+                            let items = match fetch_remote_search(&api_base, &q, &client_id, eff_lang) {
                                 Ok((total, hits)) => {
                                     let mut g = st.lock().unwrap();
                                     if total > 0 {
@@ -1045,6 +966,7 @@ pub fn run_ui() {
                             (
                                 g.matched
                                     .iter()
+                                    .chain(g.featured.iter())
                                     .chain(g.search_results.iter())
                                     .find(|x| x.appid == appid)
                                     .cloned(),
@@ -1287,9 +1209,9 @@ pub fn run_ui() {
                                         &p,
                                         "ok",
                                         &if en {
-                                            format!("Installed {} file(s) to selected folder — press {} in-game", cnt, item.hotkey)
+                                            format!("Installed {} file(s) — press {} in-game", cnt, item.hotkey)
                                         } else {
-                                            format!("已安装 {} 个文件到所选目录，进游戏按 {} 呼出", cnt, item.hotkey)
+                                            format!("已安装 {} 个文件，进游戏按 {} 呼出", cnt, item.hotkey)
                                         },
                                     );
                                 }
@@ -1302,137 +1224,6 @@ pub fn run_ui() {
                                     push_toast(&p, "warn", &e);
                                 }
                             }
-                        });
-                    }
-                    "toggle_shield" => {
-                        let (now_on, first_notice) = {
-                            let mut g = state.lock().unwrap();
-                            g.config.shield_enabled = !g.config.shield_enabled;
-                            let first = g.config.shield_enabled && !g.config.shield_noticed;
-                            if first {
-                                g.config.shield_noticed = true;
-                            }
-                            save_config(&g.config);
-                            (g.config.shield_enabled, first)
-                        };
-                        let en = is_en_mode(&state);
-                        if now_on {
-                            start_tray_and_guard();
-                            if first_notice {
-                                push_toast(
-                                    &proxy_main,
-                                    "info",
-                                    if en {
-                                        "Guard enabled: closing minimizes to tray; turn off to exit completely"
-                                    } else {
-                                        "已开启守护：点 × 最小化至托盘，关闭后恢复彻底退出"
-                                    },
-                                );
-                            } else {
-                                push_toast(
-                                    &proxy_main,
-                                    "ok",
-                                    if en {
-                                        "Steam Security Guard enabled"
-                                    } else {
-                                        "Steam 安全守护已开启"
-                                    },
-                                );
-                            }
-                        } else {
-                            guard_running.store(false, Ordering::SeqCst);
-                            stop_tray_icon();
-                            push_toast(
-                                &proxy_main,
-                                "ok",
-                                if en {
-                                    "Guard disabled: closing now exits completely"
-                                } else {
-                                    "已关闭守护：点 × 立即彻底退出"
-                                },
-                            );
-                        }
-                        push_snapshot(&proxy_main, &state);
-                    }
-                    "run_audit" => {
-                        let st = Arc::clone(&state);
-                        let p = proxy_main.clone();
-                        std::thread::spawn(move || {
-                        let (steam_ovr, known, is_en) = {
-                            let g = st.lock().unwrap();
-                            (
-                                g.config.steam_path_override.clone(),
-                                g.matched.clone(),
-                                resolve_effective_lang(&g.config.lang) == "en",
-                            )
-                        };
-                        let rep = run_security_audit(&steam_ovr, &known, is_en);
-                            let msg = rep.summary.clone();
-                            let ok = rep.all_ok;
-                            {
-                                let mut g = st.lock().unwrap();
-                                g.audit = Some(rep);
-                            }
-                            push_snapshot(&p, &st);
-                            push_event(&p, "onAuditDone", serde_json::json!({ "ok": ok }));
-                            push_toast(&p, if ok { "ok" } else { "warn" }, &msg);
-                        });
-                    }
-                    "dismiss_audit" => {
-                        state.lock().unwrap().audit = None;
-                        push_snapshot(&proxy_main, &state);
-                    }
-                    "scan_junk" => {
-                        let st = Arc::clone(&state);
-                        let p = proxy_main.clone();
-                        std::thread::spawn(move || {
-                            let steam_ovr = st.lock().unwrap().config.steam_path_override.clone();
-                            let items = scan_steam_junk(&steam_ovr);
-                            let total_mb = items.iter().map(|i| i.bytes).sum::<u64>() as f64
-                                / (1024.0 * 1024.0);
-                            {
-                                let mut g = st.lock().unwrap();
-                                g.junk = items;
-                            }
-                            push_snapshot(&p, &st);
-                            push_event(&p, "onJunkDone", serde_json::json!({}));
-                            let en = is_en_mode(&st);
-                            push_toast(
-                                &p,
-                                "ok",
-                                &if en {
-                                    format!("Scan complete: {:.1} MB safe to clean", total_mb)
-                                } else {
-                                    format!("扫描完成：可安全清理 {:.1} MB", total_mb)
-                                },
-                            );
-                        });
-                    }
-                    "clean_junk" => {
-                        let ids = msg.ids.clone();
-                        let st = Arc::clone(&state);
-                        let p = proxy_main.clone();
-                        std::thread::spawn(move || {
-                            let steam_ovr = st.lock().unwrap().config.steam_path_override.clone();
-                            let (freed, files) = clean_steam_junk_selected(&steam_ovr, &ids);
-                            let refreshed = scan_steam_junk(&steam_ovr);
-                            {
-                                let mut g = st.lock().unwrap();
-                                g.junk = refreshed;
-                            }
-                            push_snapshot(&p, &st);
-                            push_event(&p, "onJunkDone", serde_json::json!({}));
-                            let mb = freed as f64 / (1024.0 * 1024.0);
-                            let en = is_en_mode(&st);
-                            push_toast(
-                                &p,
-                                "ok",
-                                &if en {
-                                    format!("Cleaned {} file(s), freed {:.1} MB", files, mb)
-                                } else {
-                                    format!("已清理 {} 个文件，释放 {:.1} MB", files, mb)
-                                },
-                            );
                         });
                     }
                     "submit_wish" => {

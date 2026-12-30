@@ -1,6 +1,6 @@
 # TweakCove — Public Trainer Index & SHA-256 Checksums
 
-> Lightweight (~1 MB) portable Windows utility for **offline single-player Steam trainers**. Free core features, zero ads, no forced login, clean one-click uninstall, and bilingual EN / 中文 in-game overlays.
+> Lightweight (~1.7 MB) portable Windows utility for **offline single-player Steam trainers**. Free core features, zero ads, no forced login, clean one-click uninstall, and bilingual EN / 中文 in-game overlays.
 
 **Official Website:** [www.tweakcove.com/en/](https://www.tweakcove.com/en/) · [中文官网](https://www.tweakcove.com/) · [Security & Verification](https://www.tweakcove.com/en/security) · [Full Catalog](https://www.tweakcove.com/en/trainers)
 
@@ -10,8 +10,8 @@ This public repository serves as both the **MIT-licensed open-source desktop cli
 
 The sanitized Windows desktop manager source code is available right here in [`./client/`](./client/) under the [MIT License](./LICENSE).
 
-- **Stack**: Native Rust (`tao` + `wry` / Windows WebView2 + `windows-sys`) — zero heavy Chromium bundling, ~1 MB portable `.exe`
-- **Transparency**: Anyone can audit how TweakCove locates Steam games, downloads trainer packages, verifies SHA-256 checksums, backs up replaced files, and performs clean one-click uninstalls
+- **Stack**: Native Rust (`tao` + `wry` / Windows WebView2 + `windows-sys`) — zero heavy Chromium bundling, ~1.7 MB portable `.exe` with full Windows version metadata
+- **Transparency**: Anyone can audit how TweakCove locates Steam games, downloads trainer packages, verifies SHA-256 checksums, backs up replaced files, and performs clean one-click uninstalls — no background tray, no startup registry reads, no hardware fingerprinting
 - **Build from source** (Windows MSVC + Rust toolchain):
   ```powershell
   cd client
@@ -23,7 +23,7 @@ The sanitized Windows desktop manager source code is available right here in [`.
 
 | Aspect | TweakCove | Typical Heavy Trainer Apps |
 |---|---|---|
-| **App Size** | ~1 MB portable EXE | 50–300 MB installer |
+| **App Size** | ~1.7 MB portable EXE | 50–300 MB installer |
 | **Login & Ads** | No forced login · Zero ads | Often requires account or paid queue |
 | **Background Process** | Exits completely on close | Often stays in tray / startup |
 | **Game Files** | Zero overwrites on original `.exe` / archives | Varies |
